@@ -4,6 +4,8 @@ node_modules/
 # Build / assembled output
 _site/
 dist/
+android/
+capacitor.config.json
 
 # Logs
 *.log

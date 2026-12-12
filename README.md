@@ -73,6 +73,21 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 
 অ্যাপটি রেপোর রুট ডিরেক্টরিতে রয়েছে — `base` path কনফিগারেশন প্রয়োজন নেই।
 
+## 📱 Android APK — কিভাবে ডাউনলোড করবেন
+
+গিটহাব **Actions** দিয়ে **APK** বানানো যায় (Capacitor + Gradle)। ধাপে ধাপে:
+
+1. repo → `Actions` ট্যাব → বাম মিটারে **Build APK (Android)** → সবুজ **Run workflow** বাটন ক্লিক করো
+2. ডায়ালগ-এ branch **main** রেখে **Run workflow** ক্লিক করো (অথবা `main`-এ পুশ করলেই স্বয়ংক্রিয় রান হবে)
+3. কিছুক্ষণ অপেক্ষা করো — ওয়ার্কফ্লো **✅ success** দেখলে হবে
+4. একই রানের পেজে **Artifacts** সেকশনে **mobile-doctor-debug-apk** ডাউনলোড করো (`app-debug.apk`)
+
+> ⚠️ Debug APK — ব্যক্তিগত side-load-এ ঠিক, Play Store-এ নয়। Release/signing-এর জন্য নিজের keystore লাগবে — প্রয়োজনে সেটিও কনফিগার করতে পারি।
+
+**ডাউনলোড করে চালানো**: APK-র ফাইলটি Android মোবাইলে খুলুন (Settings → Apps → Install unknown apps চালু করার প্রয়োজন হতে পারে)।
+
+**PWA অপশন** — APK না বানিয়েও `Add to Home Screen` দিয়ে অ্যাপ ইনস্টল করতে পারেন (ডাউনলোড দরকার নেই)।
+
 ## 🎚️ এটি যাচাই করে কিন্তু যাচাই করতে পারে না
 
 এটি একটি **আনুমানিক** টুল — ব্রাউজার সরাসরি ফিজিক্যাল হার্ডওয়্যার পড়তে পারে না।

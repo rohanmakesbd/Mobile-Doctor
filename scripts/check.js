@@ -75,7 +75,7 @@ for (const f of ['js/app.js', 'js/detect.js', 'js/data.js', 'js/report.js']) {
 
 /* ── GitHub workflows ── */
 console.log('\n[ GitHub workflows ]');
-for (const f of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml']) {
+for (const f of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', '.github/workflows/build-apk.yml']) {
   if (exists(f)) ok(f);
   else bad(`missing workflow: ${f}`);
 }

@@ -7,7 +7,7 @@ import {
 
 const CURRENT_YEAR = new Date().getFullYear();
 const FALLBACK_TIER_PRICE = { flagship: 1000, mid: 500, entry: 200, low: 150 };
-const PC_TIER_PRICE = { flagship: 1500, mid: 700, entry: 480, low: 300 };
+const PC_TIER_PRICE = { flagship: 1400, mid: 650, entry: 380, low: 280 };
 const BDT_RATE = 118; // approximate USD→BDT (labelled as approx)
 
 export function findCatalog(modelId) {
@@ -21,20 +21,35 @@ export function isPhoneType(type) {
 
 /* ── Performance tier from benchmark + cores ─────────────── */
 export function performanceTier(ctx, device) {
-  const ms = ctx.bench && ctx.bench.median ? ctx.bench.median : 0;
-  let tier = 'low';
-  if (ms > 0) {
-    if (ms <= 36) tier = 'flagship';
-    else if (ms <= 70) tier = 'mid';
-    else if (ms <= 120) tier = 'entry';
-    else tier = 'low';
-  }
-  // desktop-like devices: floor at mid when CPU has throttling-friendly cores
-  if (!isPhoneType(ctx.type) && ctx.cores >= 4 && tier === 'low' && !ms) tier = 'mid';
-  // if model is in the catalog, trust the catalog more than the lab benchmark
+  // 1) catalog match — trust the catalog (it is the best signal we have)
   if (device && device.tier) return device.tier;
-  if (!ms && ctx.cores >= 8) tier = tier === 'low' ? 'mid' : tier;
-  return tier;
+  // 2) unknown model — classify from honest hardware signals
+  const ms = ctx.bench && ctx.bench.median ? ctx.bench.median : 0;
+  const ram = ctx.ram || 0;
+  const cores = ctx.cores || 0;
+  const gpu = (ctx.gpu && ctx.gpu.renderer ? ctx.gpu.renderer : '').toLowerCase();
+  // integrated/low-end GPU recognition
+  const integrated = /uhd|iris|hd graphics|unified/i.test(gpu)
+    || /mobile|uli|uli\s/i.test(gpu)
+    || /adreno|mali/i.test(gpu)
+    || (/intel/i.test(gpu) && !/nvidia|geforce|rtx|pro|rx/i.test(gpu));
+
+  // phones/tablets: be moderate-optimistic (mid) for ≥ 8GB + ≥ 8 cores
+  if (isPhoneType(ctx.type)) {
+    if (ram >= 8 && cores >= 8) return 'mid';
+    if (ram >= 6) return 'entry';
+    return 'low';
+  }
+
+  // desktops / laptops:
+  if (integrated && ram > 0 && ram <= 8) return 'entry';   // iGPU + ≤8GB = entry, not flagship
+  const flagship = ms > 0 && ms <= 150 && cores >= 8 && ram >= 12 && !integrated;
+  const mid = ram >= 10 && cores >= 8;
+  const entry = ram >= 4 && cores >= 4;
+  if (flagship) return 'flagship';
+  if (mid) return 'mid';
+  if (entry) return 'entry';
+  return 'low';
 }
 
 export function performanceScore(tier) {
