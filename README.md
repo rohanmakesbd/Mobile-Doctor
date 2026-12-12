@@ -59,13 +59,34 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 
 ## 🌐 গিটহাবে রান — GitHub Pages
 
-অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় — একটি GitHub Actions ওয়ার্কফ্লো দিয়ে:
+অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় — একটি GitHub Actions ওয়ার্কফ্লো দিয়ে। সম্পূর্ণ ক্লিক-পাথ:
 
-1. রেপো → **Settings** → **Pages** → **Source** → **GitHub Actions**
-2. `main` branch-এ পুশ করুন (অথবা Actions ট্যাবে *Deploy to GitHub Pages* দিয়ে manually)
-3. টেস্ট হয়েছে: `Settings → Pages` → URL দেখতে দিন (`https://<user>.github.io/<repo>/`)
+1. repo homepage → `Settings` → বাম সাইডবার → **General**
+2. নিচে **Danger Zone** → **Change visibility**
+3. ডায়ালগ-এ **Make public** সিলেক্ট করো, repo-এর নাম টাইপ করে **I understand, change repository visibility** চাপো
+4. repo homepage ফিরে `Settings` → **Pages**
+5. **Source** ড্রপডাউন থেকে **GitHub Actions** সিলেক্ট করো → **Save** করো
+6. `Actions` ট্যাব → বাম মিটার → **Deploy to GitHub Pages** → সবুজ **Run workflow** বাটন → ডায়ালগ-এ branch **main** রেখে **Run workflow** চাপো (অথবা `main`-এ পুশ করলে স্বয়ংক্রিয় রান হবে)
+7. কয়েক সেকেন্ড পর `Actions → Deploy to GitHub Pages → ✅ success` দেখলেই `Settings → Pages` পেজ-এ URL দেখবে: `https://rohanmakesbd.github.io/Mobile-Doctor/`
+
+> 💡 টিপ: private repo থাকলে `Setup Pages` স্টপে ওয়ার্কফ্লো fail করতে পারত; এখন repo public হিসেবে সেট করা আছে। নিচের **Source: GitHub Actions** সেট শুধু নিশ্চিতভাবে সেট করা দিতে হবে — সেটি Settings UI-তে নিজেই করা হয় (API 403)।
 
 অ্যাপটি রেপোর রুট ডিরেক্টরিতে রয়েছে — `base` path কনফিগারেশন প্রয়োজন নেই।
+
+## 📱 Android APK — কিভাবে ডাউনলোড করবেন
+
+গিটহাব **Actions** দিয়ে **APK** বানানো যায় (Capacitor + Gradle)। ধাপে ধাপে:
+
+1. repo → `Actions` ট্যাব → বাম মিটারে **Build APK (Android)** → সবুজ **Run workflow** বাটন ক্লিক করো
+2. ডায়ালগ-এ branch **main** রেখে **Run workflow** ক্লিক করো (অথবা `main`-এ পুশ করলেই স্বয়ংক্রিয় রান হবে)
+3. কিছুক্ষণ অপেক্ষা করো — ওয়ার্কফ্লো **✅ success** দেখলে হবে
+4. একই রানের পেজে **Artifacts** সেকশনে **mobile-doctor-debug-apk** ডাউনলোড করো (`app-debug.apk`)
+
+> ⚠️ Debug APK — ব্যক্তিগত side-load-এ ঠিক, Play Store-এ নয়। Release/signing-এর জন্য নিজের keystore লাগবে — প্রয়োজনে সেটিও কনফিগার করতে পারি।
+
+**ডাউনলোড করে চালানো**: APK-র ফাইলটি Android মোবাইলে খুলুন (Settings → Apps → Install unknown apps চালু করার প্রয়োজন হতে পারে)।
+
+**PWA অপশন** — APK না বানিয়েও `Add to Home Screen` দিয়ে অ্যাপ ইনস্টল করতে পারেন (ডাউনলোড দরকার নেই)।
 
 ## 🎚️ এটি যাচাই করে কিন্তু যাচাই করতে পারে না
 

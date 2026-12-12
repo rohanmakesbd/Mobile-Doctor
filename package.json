@@ -2,7 +2,7 @@
   "name": "mobile-doctor",
   "version": "1.0.0",
   "private": true,
-  "description": "\u09ae\u09cb\u09ac\u09be\u0987\u09b2 \u09a1\u0995\u09cd\u099f\u09b0 (Mobile Doctor) \u2014 browser-based device doctor app",
+  "description": "মোবাইল ডক্টর (Mobile Doctor) — browser-based device doctor app",
   "type": "commonjs",
   "scripts": {
     "check": "node scripts/check.js",
@@ -11,6 +11,8 @@
   },
   "license": "MIT",
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
     "esbuild": "^0.28.2",
     "jsdom": "^31.2.0"
   }

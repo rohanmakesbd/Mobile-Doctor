@@ -88,7 +88,7 @@ export async function runCpuBenchmark(iterations = 5, budgetMs = 3200) {
     if (performance.now() - t0 > budgetMs) break;
     const start = performance.now();
     let acc = 0;
-    for (let n = 0; n < 50000; n++) {
+    for (let n = 0; n < 2000000; n++) {
       acc += Math.sin(n + 1) * Math.cos((n % 97) + 1) + Math.sqrt((n % 97) + 1) * 1.0001;
     }
     // keep acc alive but avoid dead-code elimination
