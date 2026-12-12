@@ -1,0 +1,19 @@
+name: phone_doctor
+description: "পুরানো ফোন কেনার আগে স্ক্যান করে সবকিছু চেক করুন এবং ন্যায্য দাম জানুন"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
