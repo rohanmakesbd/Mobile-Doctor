@@ -1,0 +1,109 @@
+# 🩺 মোবাইল ডক্টর — Mobile Doctor
+
+> মোবাইল, iPhone এবং পিসির ডাক্তার — একটি **সম্পূর্ণ ব্রাউজারভিত্তিক** PWA অ্যাপ।
+> মডেল, RAM, ক্যামেরা, বয়স, অবস্থা, দাম, পারফরম্যান্স, গেম সামর্থ্য, জাল/রিফাইন্ড সন্দেহ — সব একটি পেইজে।
+
+![CI](https://github.com/rohanmakesbd/Mobile-Doctor/actions/workflows/ci.yml/badge.svg)
+
+---
+
+## ✨ এটি কি?
+
+**মোবাইল ডক্টর** একটি মোবাইল/আইফোন/পিসি **ডিভাইস হেলথ পরীক্ষক**। এটি ব্যবহারকারীর ব্রাউজার থেকেই সব যাচাই করে — কোনো সার্ভার, কোনো API, কোনো ডাটাবেস — **একটি জায়গা থেকে অন্য জায়গায় কোনো তথ্য যায় না**। Google Play/App Store হতে এটি মোবাইলে ইনস্টলযোগ্য (PWA)।
+
+## 🔍 এটি কী কী চেক করে?
+
+| বিষয় | ব্রাউজারে যাচাই |
+|---|---|
+| 📱 মডেল ও অপারেটিং সিস্টেম | UA + ক্যাটালগ match (Android / iOS / Windows / macOS / Linux / iPad) |
+| 💊 RAM (আনুমানিক) | `navigator.deviceMemory` |
+| 🖥️ CPU কোর + JS বেঞ্চমার্ক | `navigator.hardwareConcurrency` + JS পারফরম্যান্স টাস্ক |
+| 🖥️ স্ক্রিন | রেজোলিউশন, DPR, রিফ্রেশ রেট (rAF পরিমাপ) |
+| 📷 ক্যামেরা | ক্যামেরার সংখ্যা ( লেবেল — শুধু পারমিশনে) |
+| 🔋 ব্যাটারি | লেভেল + চার্জিং স্ট্যাটাস (`navigator.getBattery`) |
+| 💾 স্টোরেজ | `navigator.storage.estimate` কোটা (আনুমানিক) |
+| 🌐 নেটওয়ার্ক | `navigator.connection` (effectiveType, downlink) |
+| 🎨 GPU | WebGL renderer স্ট্রিং |
+| 💰 মূল্য | ক্যাটালগ মডেল / বয়স / অবস্থা / রিফাইন্ড অনুসারে আনুমানিক মার্কেট মূল্য |
+| 🎮 পারফরম্যান্স & গেম | CPU/GPU বেঞ্চমার্ক + ক্যাটালগ tier → গেম তালিকা |
+| 🕰️ বয়স | কিনেছেন বছর + ক্যাটালগ launch year → পুরনো/নতুন মূল্যায়ন |
+| 🛡️ জাল / রিফাইন্ড / চেঞ্জ | বয়স + অবস্থা + ওয়ার্নটি + IMEI স্ট্যাটাসের ভিত্তিতে সন্দেহ স্কোর (শারীরিক যাচাই ছাড়া নিশ্চিত নয়) |
+| 🆕 ব্র্যান্ড নতুন | যা যা যাচাই করা যায় (স্ক্রিন/OS/ব্যাটারি/ক্যামেরা/নেটওয়ার্ক) vs. যেগুলো যায় না (সিল, IMEI, ব্যাটারি স্বাস্থ্য, ফিজিক্যাল স্পেক) |
+
+## 🧱 প্রযুক্তি
+
+- **Vanilla HTML / CSS / JavaScript** (ES modules) — কোনো বিল্ড-ধাপ, কোনো ফ্রেমওয়ার্ক
+- **PWA** — `manifest.webmanifest` + `service-worker.js` (অফলাইন, Add to Home Screen)
+- **GitHub Pages** — `.github/workflows/deploy.yml` দিয়ে গিটহাব থেকেই রান
+- **CI** — GitHub Actions (`ci.yml`): প্রিফ্লাইট চেক + headless DOM end-to-end টেস্ট
+- **কোনো third-party frontend dependency নেই** — শুধু vanilla + browser APIs
+
+## 🚀 কিভাবে চালাবেন (Local)
+
+```bash
+# 1) static server (সবচেয়ে সহজ)
+npm run serve          # http://localhost:8080
+# অথবা কোনও static server ব্যবহার করুন:
+python3 -m http.server 8080
+```
+
+তারপর ব্রাউজারে খুলুন — **মোবাইলে ইনস্টল করুন**: ব্রাউজার মেনু → *Add to Home Screen / Add to Dock* (Android: Chrome, iOS: Safari)।
+
+ডেভেলপমেন্ট টুলস:
+
+```bash
+npm install            # devDependencies (jsdom + esbuild, শুধু টেস্টের জন্য)
+npm run check          # প্রিফ্লাইট — সব এক্সরেস করা assets না থাকা পর্যন্ত এন্ড-টু-এন্ড চেক
+npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuild)
+```
+
+## 🌐 গিটহাবে রান — GitHub Pages
+
+অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় — একটি GitHub Actions ওয়ার্কফ্লো দিয়ে:
+
+1. রেপো → **Settings** → **Pages** → **Source** → **GitHub Actions**
+2. `main` branch-এ পুশ করুন (অথবা Actions ট্যাবে *Deploy to GitHub Pages* দিয়ে manually)
+3. টেস্ট হয়েছে: `Settings → Pages` → URL দেখতে দিন (`https://<user>.github.io/<repo>/`)
+
+অ্যাপটি রেপোর রুট ডিরেক্টরিতে রয়েছে — `base` path কনফিগারেশন প্রয়োজন নেই।
+
+## 🎚️ এটি যাচাই করে কিন্তু যাচাই করতে পারে না
+
+এটি একটি **আনুমানিক** টুল — ব্রাউজার সরাসরি ফিজিক্যাল হার্ডওয়্যার পড়তে পারে না।
+
+- ✅ ব্রাউজার থেকে যাচাই: OS/মডেল, স্ক্রিন, CPU, RAM (আনুমানিক), GPU, ব্যাটারি স্তর, ক্যামেরা সংখ্যা, স্টোরেজ কোটা, নেটওয়ার্ক
+- ❌ যা ব্রাউজার দিয়ে পড়তে পারে না: IMEI, ব্যাটারি স্বাস্থ্য %, সিল/প্যাকেজিং, ফিজিক্যাল স্পেক (MP), স্পিকার/মাইক/পোর্টের অবস্থা — **শারীরিক যাচাই** দরকার
+- ⚠️ **চুরা/চুরি করা ফোন বোঝা যায় না** — চুরি যাচাই সরকারি স্ট্রিম, প্রস্তুতকারক ওয়ার্নটি পোর্টাল বা IMEI যাচাই সেবা দিয়ে করুন
+
+## 📁 প্রজেক্ট কাঠামো
+
+```
+index.html              — PWA HTML shell (Bengali-first UI)
+css/styles.css          — ডার্ক গ্লাস + স্বাস্থ্য CSS
+js/app.js               — মডেল/স্ক্যান/রিপোর্ট orchestration
+js/detect.js            — ব্রাউজার ক্যামেরা/CPU/GPU/ব্যাটারি/স্মৃতি/স্টোরেজ/নেটওয়ার্ক detection
+js/report.js           — আনুমানিক health/price/risk/games engine
+js/data.js             — ডিভাইস ক্যাটালগ + গেম তালিকা + Best For তালিকা
+manifest.webmanifest   — PWA manifest (system integration)
+service-worker.js      — অ্যাপ শেল precache
+assets/                — app icon ও favicon
+scripts/check.js       — preflight asset/manifest validator (CI)
+scripts/test-dom.mjs   — headless DOM end-to-end টেস্ট (CI)
+.github/workflows/     — CI + Pages deploy
+```
+
+## 🔒 গোপনীয়তা ও প্রাইভাসি
+
+- কোনো সার্ভার নেই, কোনো API নেই, কোনো tracker নেই
+- IMEI/সিরিয়াল-মতো তথ্য শুধুমাত্র আপনার ব্রাউজারে থাকে (মেমরিতে, অস্থায়ী)
+- Google Fonts (`Noto Sans Bengali`) শুধুমাত্র ফলব্যাক, কোনো বাংলা-চালিত স্ক্রিপ্ট নয়
+
+## 📄 লাইসেন্স
+
+MIT — দেখুন [LICENSE](LICENSE)।
+
+---
+
+## English summary
+
+**Mobile Doctor** is a browser-based device doctor PWA (Bengali-first, also works on iOS/Android/Windows/macOS/Linux). It runs entirely in the browser — no backend — and installs as an app ("Add to Home Screen"). It inspects device model/OS, RAM, CPU cores + JS benchmark, screen refresh, cameras, battery, storage quota, network and GPU — then produces a health score, an estimated used-market price, old/refurbished risk flags, games-compatibility, best-use chips, and a physical-verification checklist for the parts the browser cannot see (IMEI, battery health, seals, physical specs). Deploys to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`; `.github/workflows/ci.yml` runs a preflight check and a headless DOM end-to-end test (esbuild + jsdom) on every push and PR.
