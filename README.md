@@ -59,11 +59,16 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 
 ## 🌐 গিটহাবে রান — GitHub Pages
 
-অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় — একটি GitHub Actions ওয়ার্কফ্লো দিয়ে:
+অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় — একটি GitHub Actions ওয়ার্কফ্লো দিয়ে। ধাপ-অনুযায়ী:
 
-1. রেপো → **Settings** → **Pages** → **Source** → **GitHub Actions**
-2. `main` branch-এ পুশ করুন (অথবা Actions ট্যাবে *Deploy to GitHub Pages* দিয়ে manually)
-3. টেস্ট হয়েছে: `Settings → Pages` → URL দেখতে দিন (`https://<user>.github.io/<repo>/`)
+1. অ্যাপটি **Settings** ট্যাবে গিয়ে **Pages** খুলুন (repo homepage → `Settings` → বাম সাইডবার → `Pages`)
+2. **Source** ড্রপডাউন থেকে **GitHub Actions** সিলেক্ট করুন → **Save** করুন
+3. এখন **Actions** ট্যাবে গিয়ে **Deploy to GitHub Pages** workflow খুলুন → সবুজ **Run workflow** বাটন চেপে **Run workflow** ডায়ালগ-এ branch **main** সিলেক্ট করে **Run workflow** চালান
+   (অথবা `main`-এ পুশ করলেই স্বয়ংক্রিয়ভাবে রান হবে)
+4. কিছুক্ষণ পর **Actions → Deploy to GitHub Pages → ✅ success** দেখলেই `Pages` পেজ-এ URL দেখতে পাবেন:
+   `https://rohanmakesbd.github.io/Mobile-Doctor/`
+
+> ⚠️ যদি workflow **"Setup Pages"** স্টপে fail হওয়ার কথা থাকে, তাহলে **Pages-এ এখনও "GitHub Actions" সোর্স সেট দেওয়া হয়নি** — ধাপ 1 ফিরে ঠিক করুন। পাবলিক রেপো ছাড়া private রেপোতে Pages-এর জন্য GitHub Pro/Team প্রয়োজন হতে পারে।
 
 অ্যাপটি রেপোর রুট ডিরেক্টরিতে রয়েছে — `base` path কনফিগারেশন প্রয়োজন নেই।
 
