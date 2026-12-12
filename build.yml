@@ -1,0 +1,105 @@
+name: Build Phone Doctor
+
+# Triggers: push to main/master, or manual "Run workflow" button.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  # ----------------------------------------------------------------
+  # ANDROID  ->  app-release.apk  (works on Samsung & any Android)
+  # ----------------------------------------------------------------
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+          cache: true
+
+      - name: Create platform folders
+        run: flutter create --platforms=android,ios,windows .
+
+      - name: Add dependencies
+        run: flutter pub add device_info_plus battery_plus connectivity_plus disk_space shared_preferences share_plus intl
+
+      - name: Build APK (release, signed with debug keystore)
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-doctor-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  # ----------------------------------------------------------------
+  # WINDOWS  ->  .exe  (runs on PC)
+  # ----------------------------------------------------------------
+  windows:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+          cache: true
+
+      - name: Create Windows platform folder
+        run: flutter create --platforms=windows .
+
+      - name: Add dependencies
+        run: flutter pub add device_info_plus battery_plus connectivity_plus disk_space shared_preferences share_plus intl
+
+      - name: Build Windows (release)
+        run: flutter build windows --release
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-doctor-windows
+          path: build/windows/x64/runner/Release/
+
+  # ----------------------------------------------------------------
+  # iOS  ->  Runner.app  (needs an Apple Developer account + signing
+  #         to actually install on a real iPhone - see README)
+  # ----------------------------------------------------------------
+  ios:
+    name: iOS build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+          cache: true
+
+      - name: Create iOS platform folder
+        run: flutter create --platforms=ios .
+
+      - name: Add dependencies
+        run: flutter pub add device_info_plus battery_plus connectivity_plus disk_space shared_preferences share_plus intl
+
+      # For real distribution you must provide signing via secrets:
+      #   - export APPLE_CERT, APPLE_CERT_PASSWORD, KEYCHAIN_PASSWORD, PROVISIONING_PROFILE
+      #   - run `flutter build ipa --release` instead of --no-codesign
+      # Here we build unsigned so the pipeline does not fail without certs.
+      - name: Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Upload iOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-doctor-ios
+          path: build/ios/iphoneos/Runner.app
