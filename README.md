@@ -69,7 +69,7 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 6. `Actions` ট্যাব → বাম মিটার → **Deploy to GitHub Pages** → সবুজ **Run workflow** বাটন → ডায়ালগ-এ branch **main** রেখে **Run workflow** চাপো (অথবা `main`-এ পুশ করলে স্বয়ংক্রিয় রান হবে)
 7. কয়েক সেকেন্ড পর `Actions → Deploy to GitHub Pages → ✅ success` দেখলেই `Settings → Pages` পেজ-এ URL দেখবে: `https://rohanmakesbd.github.io/Mobile-Doctor/`
 
-> 💡 نک: private repo থাকলে `Setup Pages` স্টপে ওয়ার্কফ্লো fail করতে পারত; এখন repo public হিসেবে সেট করা আছে। নিচের **Source: GitHub Actions** সেট শুধু নিশ্চিতভাবে সেট করা দিতে হবে — সেটি Settings UI-তে নিজেই করা হয় (API 403)।
+> 💡 টিপ: private repo থাকলে `Setup Pages` স্টপে ওয়ার্কফ্লো fail করতে পারত; এখন repo public হিসেবে সেট করা আছে। নিচের **Source: GitHub Actions** সেট শুধু নিশ্চিতভাবে সেট করা দিতে হবে — সেটি Settings UI-তে নিজেই করা হয় (API 403)।
 
 অ্যাপটি রেপোর রুট ডিরেক্টরিতে রয়েছে — `base` path কনফিগারেশন প্রয়োজন নেই।
 
