@@ -73,8 +73,19 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          set -o pipefail
+          set +e
           ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            # surface the actual cause as a check annotation (logs are otherwise hard to reach)
+            grep -nE "^(FAILURE|\* What went wrong|Caused by|e: |error:|Execution failed)" -A6 /tmp/gradle.log \
+              | head -60 | tr '\n' ' ' | cut -c1-4000 | while read -r line; do
+                echo "::error title=Gradle::${line}"
+              done
+            echo "--- last 80 lines ---"
+            tail -80 /tmp/gradle.log
+            exit 1
+          fi
 
       - name: Verify the APK is signed and has the updater permission
         run: |
