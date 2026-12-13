@@ -33,7 +33,7 @@ const icons = {
 
 function toast(msg, ms = 2600) {
   const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2736;color:#eaf3ee;padding:12px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:99;font-size:.88rem;font-weight:600;max-width:90vw;text-align:center;';
+  el.className = 'toast';
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), ms);
@@ -53,25 +53,6 @@ function goHome() { showScreen('screen-home'); }
 let ctx = null;       // scan context
 let report = null;    // built report
 let deferredPrompt = null;
-
-/* ── view: home radar preview ───────────────────────────── */
-function buildHome() {
-  const radarStats = [
-    { label: 'CPU', w: '90%', val: 'চমৎকার' },
-    { label: 'RAM', w: '72%', val: 'ভালো' },
-    { label: 'ক্যামেরা', w: '78%', val: 'ভাল' },
-    { label: 'ব্যাটারি', w: '65%', val: 'সীমিত' },
-  ];
-  const el = $('#radar-stats');
-  if (el) {
-    el.innerHTML = radarStats.map((s) => `
-      <div class="mini-bar">
-        <span>${s.label}</span>
-        <span class="track"><span class="fill" style="--w:${s.w};background:linear-gradient(90deg,#34d399,#22d3ee)"></span></span>
-        <em>${s.val}</em>
-      </div>`).join('');
-  }
-}
 
 /* ── view: form ─────────────────────────────────────────── */
 function buildModelOptions() {
@@ -102,10 +83,16 @@ const STEP_DEFS = [
 
 function renderSteps(doneCount) {
   const el = $('#scan-steps');
+  if (!el) return;
   el.innerHTML = STEP_DEFS.map((label, i) => {
     const cls = i < doneCount ? 'done' : i === doneCount ? 'active' : '';
     return `<div class="step ${cls}"><span class="check"></span><span>${label}</span></div>`;
   }).join('');
+  const total = STEP_DEFS.length;
+  const fill = $('#scan-fill');
+  if (fill) fill.style.width = `${Math.round((doneCount / total) * 100)}%`;
+  const bar = $('#scan-progress');
+  if (bar) bar.setAttribute('aria-valuenow', String(doneCount));
 }
 
 /* map select value to tri-state */
@@ -194,7 +181,6 @@ function buildReportHTML(r) {
   const { ctx: c, age, health, price, risk, games, best } = r;
   const total = health.total;
   const gauge = { r: 82, c: 2 * Math.PI * 82 };
-  const fillPct = Math.max(0, Math.min(100, total));
 
   const bars = Object.values(health.breakdown).map((b) => `
     <div class="bar-row">
@@ -203,8 +189,22 @@ function buildReportHTML(r) {
       <span class="track"><span class="fill ${barColor(b.score)}" style="width:${b.score}%"></span></span>
     </div>`).join('');
 
-  const verificationRows = r.verification;
-  const rows = verificationRows.map((v) => `
+  const oldBadge = age.isOld ? (age.isVeryOld ? '<span class="verdict-badge danger">জীর্ণ ডিভাইস</span>' : '<span class="verdict-badge warn">পুরনো</span>') : '<span class="verdict-badge">নতুন/মাঝারি</span>';
+
+  const bestChips = best.chips.map((t) => `<span class="chip green">${esc(t)}</span>`).join('');
+
+  const riskNeedle = Math.min(100, Math.max(0, risk.score));
+  const riskParts = risk.parts.length ? risk.parts.map((p) => `<li>${esc(p)}</li>`).join('') : '<li>কোনো সন্দেহজনক চিহ্ন পাওয়া যায়নি</li>';
+
+  const camLabel = c.camera && c.camera.count ? `${c.camera.count} ক্যামেরা` : 'ক্যামেরা অনুমেয় নয়';
+  const gpuText = c.gpu && c.gpu.available ? c.gpu.renderer : 'অজানা';
+  const ramText = c.ram ? `~${c.ram} GB` : 'অজানা';
+  const storageText = c.storage && c.storage.quotaMB ? `${fmtNum(c.storage.quotaMB)} MB কোটা` : 'অজানা';
+  const netText = c.network ? `${c.network.effectiveType || '—'}${c.network.downlink ? ` · ~${c.network.downlink} Mbps` : ''}` : 'অজানা';
+  const batText = c.battery ? `${c.battery.level}%${c.battery.charging ? ' · চার্জিং' : ''}` : 'অসমর্থিত';
+  const oldness = age.years != null ? (age.isVeryOld ? 'জীর্ণ — খুব পুরনো' : age.isOld ? 'পুরনো' : age.years <= 4 ? 'নতুন/মাঝারি' : 'পুরনো') : 'অজানা';
+
+  const rows = r.verification.map((v) => `
     <div class="vrow">
       <span class="v-ico ${v.tag}">${v.ico}</span>
       <span><span class="v-name">${esc(v.name)}</span><span class="v-note">${esc(v.note)}</span></span>
@@ -213,33 +213,13 @@ function buildReportHTML(r) {
 
   const gameRows = games.list.map((g) => `
     <div class="game-row">
-      <span class="g-ico">🎮</span>
+      <span class="g-ico" aria-hidden="true">🎮</span>
       <span class="g-info">
         <span class="g-name">${esc(g.name)}</span>
         <span class="g-note">${esc(g.note)}</span>
       </span>
-      <span class="g-badge yes">চলবে</span>
+      <span class="g-badge">চলবে</span>
     </div>`).join('');
-
-  const oldBadge = age.isOld ? (age.isVeryOld ? '<span class="verdict-badge danger">জীর্ণ ডিভাইস</span>' : '<span class="verdict-badge warn">পুরনো মোবাইল</span>') : '<span class="verdict-badge">নতুন/মাঝারি</span>';
-
-  const bestChips = best.chips.map((t) => `<span class="chip green">${esc(t)}</span>`).join('');
-
-  const riskNeedle = Math.min(100, Math.max(0, risk.score));
-  const riskParts = risk.parts.length ? risk.parts.map((p) => `<li>${esc(p)}</li>`).join('') : '<li>কোনো সন্দেহজনক চিহ্ন পাওয়া যায়নি</li>';
-
-  const camLabel = c.camera && c.camera.count
-    ? `${c.camera.count} ক্যামেরা`
-    : 'ক্যামেরা অনুমেয় নয়';
-
-  const gpuText = c.gpu && c.gpu.available ? c.gpu.renderer : 'অজানা';
-  const ramText = c.ram ? `~${c.ram} GB (ব্রাউজার)` : 'অজানা';
-  const storageText = c.storage && c.storage.quotaMB
-    ? `${fmtNum(c.storage.quotaMB)} MB কোটা / ${fmtNum(c.storage.usageMB)} MB ব্যবহৃত`
-    : 'অজানা';
-  const netText = c.network ? `${c.network.effectiveType || '—'}${c.network.downlink ? ` · ~${c.network.downlink} Mbps` : ''}` : 'অজানা';
-  const batText = c.battery ? `${c.battery.level}%${c.battery.charging ? ' · চার্জিং' : ''}` : 'অসমর্থিত';
-  const benchText = c.bench && c.bench.median ? `+${Math.round(c.bench.median)}ms/স্কিপ` : 'অজানা';
 
   const verdict = health.verdict;
 
@@ -257,7 +237,7 @@ function buildReportHTML(r) {
         <div class="center">
           <div>
             <div class="num" id="gauge-number">0</div>
-            <div class="den">/ 100 — স্বাস্থ্য স্কোর</div>
+            <div class="den">/ ১০০ — স্বাস্থ্য স্কোর</div>
           </div>
         </div>
       </div>
@@ -276,103 +256,71 @@ function buildReportHTML(r) {
 
   <div class="report-grid">
 
+    <div class="card span2 price-card">
+      <div class="card-title" style="justify-content:center">আনুমানিক মূল্য</div>
+      <p class="card-sub">বর্তমান মার্কেট আনুমানিক — আসল মূল্য দোকান অনুযায়ী ভিন্ন হবে</p>
+      <div class="price-main">${fmtBDT(price.bdt)}<span class="usd">${fmtUSD(price.usd)}</span></div>
+      <div class="price-range">
+        <div class="cell"><div class="k">সর্বনিম্ন</div><div class="v">${fmtBDT(price.lowBdt)}</div></div>
+        <div class="cell"><div class="k">সর্বোচ্চ</div><div class="v">${fmtBDT(price.highBdt)}</div></div>
+      </div>
+      <p class="card-sub" style="margin-top:12px;margin-bottom:0">${esc(price.catalogKnown ? 'ক্যাটালগ মডেল অনুযায়ী ছাড় মূল্য' : 'মডেল ক্যাটালগে নেই — শুধু প্রশস্ত আনুমানিক')}</p>
+    </div>
+
     <div class="card">
-      <div class="card-title"><span class="icon">${icons.cross}</span> ডিভাইস প্রোফাইল</div>
-      <p class="card-sub">ব্রাউজার থেকে যা যা যাচাই করা যায়</p>
+      <div class="card-title">📲 ডিভাইস প্রোফাইল</div>
       <dl class="kv">
         <dt>মডেল</dt><dd>${esc(r.deviceLabel)}</dd>
         <dt>ধরন / OS</dt><dd>${esc(r.typeLabel)}</dd>
-        <dt>স্ক্রিন</dt><dd>${c.screen.width}×${c.screen.height} @${c.screen.dpr}x — ~${c.screen.refresh || '?'}Hz</dd>
-        <dt>CPU</dt><dd>${c.cores ? fmtNum(c.cores) + ' কোর' : 'অজানা'} — বেঞ্চমার্ক ${benchText}</dd>
+        <dt>স্ক্রিন</dt><dd>${c.screen.width}×${c.screen.height} @${c.screen.dpr}x${c.screen.refresh ? ` — ~${c.screen.refresh}Hz` : ''}</dd>
+        <dt>CPU</dt><dd>${c.cores ? fmtNum(c.cores) + ' কোর' : 'অজানা'}</dd>
         <dt>RAM</dt><dd>${esc(ramText)}</dd>
         <dt>GPU</dt><dd>${esc(gpuText)}</dd>
         <dt>ক্যামেরা</dt><dd>${esc(camLabel)}</dd>
         <dt>ব্যাটারি</dt><dd>${esc(batText)}</dd>
         <dt>স্টোরেজ</dt><dd>${esc(storageText)}</dd>
         <dt>নেটওয়ার্ক</dt><dd>${esc(netText)}</dd>
-        <dt>সেটিংস</dt><dd>${c.touch ? fmtNum(c.touch.touch) + ' টি স্পর্শ • lng ' + esc(c.touch.language) : 'অজানা'}</dd>
-        ${c.profileLabel ? `<dt class="full" style="display:none"></dt><dd class="full"><b>নোট:</b> ${esc(c.profileLabel)}</dd>` : ''}
+        <dt>পুরনো কিনা</dt><dd>${esc(oldness)}</dd>
       </dl>
-      ${c.imei ? `<p class="card-sub" style="margin:14px 0 0;color:#fbbf24">🔒 IMEI দেওয়া আছে — ব্রাউজারে এর সত্যতা যাচাই করা যায় না। সরকারি যাচাই করুন।</p>` : ''}
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="icon">${icons.cross}</span> স্বাস্থ্য লেন্স</div>
-      <p class="card-sub">ভারসাম্যভিত্তিক আনুমানিক স্কোর</p>
+      <div class="card-title">❤️ স্বাস্থ্য স্কোর</div>
+      <p class="card-sub">ভারসাম্যভিত্তিক আনুমানিক — ০-১০০</p>
       ${bars}
     </div>
 
-    <div class="card span2 price-card">
-      <div class="card-title"><span class="icon">${icons.cross}</span> আনুমানিক দামনীয়মূল্য</div>
-      <p class="card-sub">এই মডেল কত দাম দিয়ে কেনা উচিত — ${esc(price.tierNote)}</p>
-      <div class="price-main">${fmtBDT(price.bdt)}<span class="usd">${fmtUSD(price.usd)}</span></div>
-      <p class="price-sub">বর্তমান মার্কেট আনুমানিক — আসল মূল্য দোকান অনুযায়ী ভিন্ন হবে</p>
-      <div class="price-range">
-        <div class="cell"><div class="k">সর্বনিম্ন</div><div class="v">${fmtBDT(price.lowBdt)}</div></div>
-        <div class="cell"><div class="k">সর্বোচ্চ</div><div class="v">${fmtBDT(price.highBdt)}</div></div>
-      </div>
-      <p class="card-sub" style="margin-top:12px">${esc(price.catalogKnown ? 'ক্যাটালগ মডেল অনুযায়ী ছাড় মূল্য' : 'মডেল ক্যাটালগে নেই — শুধু প্রশস্ত আনুমানিক')}</p>
-    </div>
-
     <div class="card">
-      <div class="card-title"><span class="icon">${icons.cross}</span> পারফরম্যান্স &amp; গেম</div>
-      <p class="card-sub">এই ফোন/পেসি কি ধরনের গেম খেতে পারবে</p>
+      <div class="card-title">🎮 পারফরম্যান্স &amp; গেম</div>
+      <p class="card-sub">এই ডিভাইসে গেম চলবে কিনা</p>
       <span class="perf-tier">${esc(Report.performanceLabel(games.tier))}</span>
       <div class="games">${gameRows}</div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="icon">${icons.cross}</span> সবচেয়ে উপযুক্ত — Best For</div>
+      <div class="card-title">⭐ Best For</div>
       <p class="card-sub">এই ডিভাইসে সবচেয়ে ভালো</p>
       <div class="chips">${bestChips}</div>
-      <div class="vtable" style="margin-top:18px">${verificationRows.slice(0, 4).map((v) => `
-        <div class="vrow">
-          <span class="v-ico ${v.tag}">${v.ico}</span>
-          <span><span class="v-name">${esc(v.name)}</span><span class="v-note">${esc(v.note)}</span></span>
-          <span class="v-tag ${v.tag}">${tagText(v.tag)}</span>
-        </div>`).join('')}</div>
-    </div>
 
-    <div class="card">
-      <div class="card-title"><span class="icon">${icons.cross}</span> বয়স — পুরনো কিনা</div>
-      <p class="card-sub">কতদিন ব্যবহার হয়েছে</p>
-      <dl class="kv">
-        <dt>বয়স</dt><dd>${age.years != null ? fmtNum(age.years) + ' বছর (প্রায় ' + fmtNum(age.days) + ' দিন)' : 'অজানা'}</dd>
-        <dt>অবস্থা</dt><dd>${esc(age.label)}</dd>
-        <dt>পুরনো কিনা</dt><dd>${age.isVeryOld ? 'জীর্ণ — পরিবর্তন করুন' : age.isOld ? 'পুরনো' : age.years != null && age.years <= 4 ? 'নতুন/মাঝারি' : 'অজানা'}</dd>
-      </dl>
-    </div>
-
-    <div class="card risk-box">
-      <div class="card-title"><span class="icon">${icons.cross}</span> জাল / রিফাইন্ড / চেঞ্জ মোবাইল যাচাই</div>
-      <p class="card-sub">সন্দেহের মাত্রা — শারীরিক যাচাই ছাড়া নিশ্চিতভাবে বলা যায় না</p>
+      <div class="card-title" style="margin-top:18px">⚠️ জাল / রিফাইন্ড / চেঞ্জ যাচাই</div>
+      <p class="card-sub" style="margin-bottom:10px">সন্দেহ মাত্রার অনুযায়ী — শারীরিক যাচাই ছাড়া নিশ্চিত নয়</p>
       <div class="risk-meter"><div class="risk-needle" id="risk-needle" style="left:${riskNeedle}%"></div></div>
-      <div class="risk-labels"><span>সম্ভাব্য সত্য</span><span>সন্দেহ</span></div>
-      <div class="risk-status ${risk.band}">${esc(risk.bandLabel)} — ${fmtNum(risk.score)}/100</div>
-      <ul style="list-style:none;text-align:left;margin-top:12px;display:grid;gap:8px;color:var(--text-muted);font-size:.86rem">${riskParts}</ul>
+      <div class="risk-labels"><span>কম সন্দেহ</span><span>উচ্চ সন্দেহ</span></div>
+      <div class="risk-status ${risk.band}">${esc(risk.bandLabel)}</div>
+      <ul class="risk-parts">${riskParts}</ul>
     </div>
 
-    <div class="card span2">
-      <div class="card-title"><span class="icon">${icons.cross}</span> যা অন্যান্য যাচাই করতে পারে — ব্র্যান্ড নতুন যাচাই</div>
-      <p class="card-sub">ব্রাউজার যা যা দেখতে পারে — আর কী নয়</p>
-      <div class="vtable">${rows}</div>
-    </div>
-
-    <div class="card span2" style="text-align:center">
-      <div class="card-title" style="justify-content:center"><span class="icon">${icons.cross}</span> শারীরিক যাচাই checklist</div>
-      <p class="card-sub" style="max-width:640px;margin-inline:auto">নিচের checklist আপনার নিজেই করুন — এটা ব্রাউজারে যাচাই করা যায় না</p>
-      <div class="chips" style="justify-content:center">
-        <span class="chip">মূল প্যাকেজিং/সিল ✅ (যাচাই)</span>
-        <span class="chip">IMEI ✅ দোকান ও ডিভাইস মেলে</span>
-        <span class="chip">ব্যাটারি হেলথ ✅</span>
-        <span class="chip">ক্যামেরা রেজ ✅</span>
-        <span class="chip">চার্জিং ও পাওয়ার পোর্টের ✅</span>
-        <span class="chip">স্ক্রীনে dead pixel ✅</span>
-        <span class="chip">স্পিকার/মাইক ✅</span>
-        <span class="chip">ওয়ার্নটি ✅</span>
+    <details class="card details-card span2" id="details-verify">
+      <summary>🔍 যা যাচাই করা যায় / যায় না — সম্পূর্ণ — ট্যাপ করে দেখুন</summary>
+      <div class="details-body">
+        <dl class="kv" style="margin-bottom:10px">
+          <dt>বয়স</dt><dd>${age.years != null ? fmtNum(age.years) + ' বছর (প্রায় ' + fmtNum(age.days) + ' দিন)' : 'অজানা'}</dd>
+          <dt>অবস্থা</dt><dd>${esc(age.label)}</dd>
+        </dl>
+        <div class="vtable">${rows}</div>
+        <p class="card-sub" style="margin-top:12px;margin-bottom:0">শারীরিক যাচাই checklist: মূল প্যাকেজিং/সিল · ব্যাটারি হেলথ % · ক্যামেরা MP · dead pixel · সিরিয়াল/IMEI · স্পিকার/মাইক · ওয়ার্নটি — এগুলি ব্রাউজারে যাচাই করা যায় না।</p>
       </div>
-      <p style="margin-top:12px" class="card-sub">নিম্নলিখিত সরকারি স্থান থেকে IMEI/সিরিয়াল যাচাই করুন: প্রস্তুতকারকের ওয়েবসাইট, ওয়ার্নটি কেন্দ্র এবং আপনার দেশের মোবাইল নিয়ন্ত্রক (সতর্কতা: এই অ্যাপ সরকারি যাচাই করতে পারে না)</p>
-    </div>
+    </details>
 
   </div>
 
@@ -383,7 +331,7 @@ function buildReportHTML(r) {
     <button class="btn btn-primary btn-sm" id="btn-again">${icons.refresh} পুনরায় স্ক্যান</button>
   </div>
 
-  <p class="disclaimer">⚠️ এটি একটি আনুমানিক ব্রাউজারভিত্তিক রিপোর্ট — অফিসিয়াল মেরামত/বিচার/পুরতি যাচাই নয়। শারীরিক পরীক্ষা ছাড়া IMEI/সেকিরিটি যাচাই করা যায় না। কোনো ডেটা সার্ভারে যায় না।</p>
+  <p class="disclaimer">⚠️ এটি একটি আনুমানিক ব্রাউজারভিত্তিক রিপোর্ট — অফিসিয়াল মেরামত/বিচার/মূল্য যাচাই নয়। কোনো ডেটা সার্ভারে যায় না।</p>
   `;
 }
 
@@ -476,7 +424,6 @@ function registerServiceWorker() {
 
 /* ── boot ─────────────────────────────────────────────── */
 function boot() {
-  buildHome();
   buildModelOptions();
   initInstall();
   registerServiceWorker();
@@ -495,15 +442,9 @@ function boot() {
     toast('ব্রাউজার থেকে বাতিলে “Add to Home Screen” / “আইটেম যুক্ত করুন” করুন');
   });
 
-  // hero CTA
-  $('#btn-hero-start').addEventListener('click', () => { showScreen('screen-form'); });
-  $('#btn-how').addEventListener('click', () => {
-    showScreen('screen-home');
-    setTimeout(() => {
-      const el = $('#how-it-works');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  });
+  // hero CTA — an <a href="#screen-form">; intercept and switch screens
+  const heroStart = $('#btn-hero-start');
+  if (heroStart) heroStart.addEventListener('click', (e) => { e.preventDefault(); showScreen('screen-form'); });
   $('#btn-form-back').addEventListener('click', goHome);
   $('#btn-scan-start').addEventListener('click', () => {
     const year = $('#input-year').value ? Number($('#input-year').value) : null;

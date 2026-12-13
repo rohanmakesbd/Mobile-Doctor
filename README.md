@@ -88,6 +88,24 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 
 **PWA অপশন** — APK না বানিয়েও `Add to Home Screen` দিয়ে অ্যাপ ইনস্টল করতে পারেন (ডাউনলোড দরকার নেই)।
 
+## ✏️ অ্যাপের নাম পরিবর্তন / app rename
+
+অ্যাপের নামটি **তিন জায়গায়** থাকে — সেগুলিকে একসাথে পরিবর্তন করতে হবে, নয়তো সূচক/টাইল/launcher আলাদা পড়বে:
+
+1. **Android APK** — `.github/workflows/build-apk.yml` এ `npx cap init` কমান্ডের প্রথম আর্গুমেন্ট (বর্তমানে `"মোবাইল ডক্টর"`)
+2. **PWA / iOS / Add to Home Screen** — `index.html` এ `<title>` ও `apple-mobile-web-app-title`, `manifest.webmanifest` এ `"name"`/`"short_name"`
+
+তারপর **GitHub UI → Actions → Build APK (Android) → Run workflow** ক্লিক করে আবার APK বানান (অথবা `main`-এ পুশ করেই)। PWA-র নামের জন্য আপনার মোবাইলে `Settings → Apps → PWA` refresh করতে হবে (force-stop + reopen অথবা home screen থেকে অ্যাপ delete করে পুনরায় ইনস্টল)।
+
+## 🔁 অ্যাপে আপডেট — কিভাবে নতুন বিল্ড এসে যাবে
+
+বর্তমান `main`-এ পুশ করা হলে দুইটি ওয়ার্কফ্লো স্বয়ংক্রিয় রান হয়:
+
+- **Deploy to GitHub Pages** → অ্যাপের PWA সংস্করণ রিনিউ → service worker নতুন cache দিয়ে নতুন শেল ইনস্টল করে
+- **Build APK (Android)** → `mobile-doctor-debug-apk` artifact রিনিউ → আপনার মোবাইলে নতুন APK ডাউনলোড করে sideload করতে হবে
+
+নতুন **পুল রিকোয়েস্ট** পাঠালে স্বয়ংক্রিয়ভাবে ওয়ার্কফ্লো রান হয়নি — **PR-কে merge করলে** `main`-এ push হয়, তবেই অ্যাপের রিনিউ হয়। PR শুধু review-এর জন্য।
+
 ## 🎚️ এটি যাচাই করে কিন্তু যাচাই করতে পারে না
 
 এটি একটি **আনুমানিক** টুল — ব্রাউজার সরাসরি ফিজিক্যাল হার্ডওয়্যার পড়তে পারে না।
@@ -108,6 +126,7 @@ js/data.js             — ডিভাইস ক্যাটালগ + গে�
 manifest.webmanifest   — PWA manifest (system integration)
 service-worker.js      — অ্যাপ শেল precache
 assets/                — app icon ও favicon
+assets/fonts/          — bundle করা Noto Sans Bengali ফন্ট (বাংলা+ল্যাটিন, offline)
 scripts/check.js       — preflight asset/manifest validator (CI)
 scripts/test-dom.mjs   — headless DOM end-to-end টেস্ট (CI)
 .github/workflows/     — CI + Pages deploy
@@ -117,7 +136,7 @@ scripts/test-dom.mjs   — headless DOM end-to-end টেস্ট (CI)
 
 - কোনো সার্ভার নেই, কোনো API নেই, কোনো tracker নেই
 - IMEI/সিরিয়াল-মতো তথ্য শুধুমাত্র আপনার ব্রাউজারে থাকে (মেমরিতে, অস্থায়ী)
-- Google Fonts (`Noto Sans Bengali`) শুধুমাত্র ফলব্যাক, কোনো বাংলা-চালিত স্ক্রিপ্ট নয়
+- `Noto Sans Bengali` ফন্টটি লোকাল assets-এ bundle করা আছে (`assets/fonts/`) — ওয়েবনেটেই দরকার হয় না, অফলাইনও চলে
 
 ## 📄 লাইসেন্স
 
