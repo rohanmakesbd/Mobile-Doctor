@@ -11,8 +11,8 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@capacitor/android": "^9.2.0",
-    "@capacitor/cli": "^9.2.0",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
     "esbuild": "^0.28.2",
     "jsdom": "^31.2.0"
   }
