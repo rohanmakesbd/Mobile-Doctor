@@ -5,7 +5,7 @@
 import { CATALOG, DEVICE_TYPES, CONDITION_LABELS } from './data.js';
 import * as Detect from './detect.js';
 import * as Report from './report.js';
-import { initUpdateCheck, checkForUpdate } from './update.js';
+import { initUpdateUI, openUpdateScreen, getAppVersionLabel } from './update.js';
 
 /* ── helpers ───────────────────────────────────────────── */
 const $ = (s, el = document) => el.querySelector(s);
@@ -428,7 +428,7 @@ function boot() {
   buildModelOptions();
   initInstall();
   registerServiceWorker();
-  initUpdateCheck();
+  initUpdateUI();
 
   // logo → home
   $('#logo-home').addEventListener('click', (e) => { e.preventDefault(); goHome(); });
@@ -444,23 +444,18 @@ function boot() {
     toast('ব্রাউজার থেকে বাতিলে “Add to Home Screen” / “আইটেম যুক্ত করুন” করুন');
   });
 
-  // topbar update check (manual)
-  const btnUpdate = $('#btn-top-update');
-  if (btnUpdate) btnUpdate.addEventListener('click', () => {
-    btnUpdate.disabled = true;
-    checkForUpdate({
-      silent: false,
-      onChange: (latest, found) => {
-        if (!latest) toast('আপডেট চেক করা যায়নি — ইন্টারনেট/CORS সমস্যা হতে পারে');
-        else if (!found) toast('অ্যাপটি বর্তমান সংস্করণে আছে ✓');
-        btnUpdate.disabled = false;
-      },
-    });
-  });
+  // update check + update screen are wired in update.js (initUpdateUI)
 
   // hero CTA — an <a href="#screen-form">; intercept and switch screens
   const heroStart = $('#btn-hero-start');
   if (heroStart) heroStart.addEventListener('click', (e) => { e.preventDefault(); showScreen('screen-form'); });
+  // footer version → update screen when one is available, else a quick manual check
+  const footerVer = $('#footer-version');
+  if (footerVer) footerVer.addEventListener('click', async () => {
+    const r = await import('./update.js').then((m) => m.checkForUpdate({ silent: false }));
+    if (r && r.found) openUpdateScreen('screen-home');
+  });
+
   $('#btn-form-back').addEventListener('click', goHome);
   $('#btn-scan-start').addEventListener('click', () => {
     const year = $('#input-year').value ? Number($('#input-year').value) : null;

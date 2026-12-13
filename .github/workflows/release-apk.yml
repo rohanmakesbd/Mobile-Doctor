@@ -1,0 +1,209 @@
+name: Release APK
+
+# Builds a *release-signed* APK and publishes it to a GitHub Release with the
+# stable "latest" download link the in-app updater uses:
+#
+#   https://github.com/<repo>/releases/latest/download/mobile-doctor.apk
+#
+# Triggers
+#   • every push to main that touches the app (auto-publish)
+#   • manual "Run workflow" (use this after bumping version.json)
+#
+# Versioning: version.json is the single source of truth (versionName +
+# versionCode). Never edit android/app/src/main/res/values/app_version.xml by
+# hand — `npm run version:bump` regenerates it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'version.json না বদলে bump দরকার?'
+        required: false
+        default: 'none'
+        type: choice
+        options: [none, patch, minor, major]
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'version.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'package.json'
+      - '.github/workflows/release-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & publish signed APK
+    # The auto-bump commits back to main as "chore(release): …" — never loop on it.
+    if: ${{ !startsWith(github.event.head_commit.message || '', 'chore(release):') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java (JDK 21 — Capacitor 8 / AGP 8.13)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Keep the sideload signing key deterministic
+        run: |
+          # `actions/checkout` honours `core.fileMode`. Exporting the key's path into the
+          # keystore.properties file is done later; here we simply make sure the keystore
+          # file exists and is readable by Gradle (it is committed beside the project).
+          ls -l android/keystore/mobile-doctor-sideload.p12
+          test -s android/keystore/mobile-doctor-sideload.p12
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Read (and optionally bump) version
+        id: version
+        env:
+          BUMP: ${{ github.event.inputs.bump || 'none' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if [ "$BUMP" != "none" ]; then
+            node scripts/release-version.js bump "$BUMP"
+          fi
+
+          git fetch --tags --force >/dev/null 2>&1 || true
+          # Every build must be installable *over* the previous one, so the tag has to be
+          # unique. If this version was already released, move to the next patch.
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            NAME=$(node -e "console.log(require('./version.json').versionName)")
+            if gh release view "v$NAME" >/dev/null 2>&1 || git rev-parse "v$NAME" >/dev/null 2>&1; then
+              echo "v$NAME already released → bumping patch"
+              node scripts/release-version.js bump patch
+            else
+              break
+            fi
+          done
+
+          NAME=$(node -e "console.log(require('./version.json').versionName)")
+          CODE=$(node -e "console.log(require('./version.json').versionCode)")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- version.json android/app/src/main/res/values/app_version.xml; then
+            git add version.json android/app/src/main/res/values/app_version.xml
+            git commit -m "chore(release): v$NAME"
+            git push || echo "::warning::could not push the version bump (tag still published)"
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble web assets
+        run: |
+          set -e
+          rm -rf _site
+          mkdir -p _site
+          cp -r index.html privacy.html css js assets manifest.webmanifest service-worker.js favicon.svg version.json _site/
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "→ using the configured upload key"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            {
+              echo "storeFile=$RUNNER_TEMP/release.keystore"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/keystore.properties
+          else
+            echo "→ no secrets configured; using the committed sideload key (GitHub Releases only)"
+          fi
+
+      - name: Build release APK + Play bundle (AAB)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Rename + verify APK
+        id: apk
+        run: |
+          set -e
+          OUT=android/app/build/outputs/apk/release
+          ls -l "$OUT"
+          APK="mobile-doctor-${{ steps.version.outputs.name }}.apk"
+          cp "$OUT/app-release.apk" "$APK"
+          cp "$OUT/app-release.apk" mobile-doctor.apk
+          sha256sum "$APK" | cut -d' ' -f1 > "$APK.sha256"
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          sha256sum "$AAB" | cut -d' ' -f1 > "$AAB.sha256"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | head -5
+          ls -l mobile-doctor.apk "$APK"
+          echo "file=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: মোবাইল ডক্টর v${{ steps.version.outputs.name }}
+          make_latest: true
+          fail_on_unmatched_files: true
+          body: |
+            ## মোবাইল ডক্টর v${{ steps.version.outputs.name }}
+
+            **এক ট্যাপে আপডেট:** অ্যাপ খুললেই আপডেট পেজ আসবে — *আপডেট ইনস্টল করুন* চাপলে
+            APK ডাউনলোড হয়ে Android-এর ইনস্টলার নিজে খুলবে। GitHub-এ গিয়ে নতুন করে
+            খোঁজাখুঁজি করতে হবে না।
+
+            - **versionCode:** `${{ steps.version.outputs.code }}`
+            - **সরাসরি ডাউনলোড:** [mobile-doctor.apk](https://github.com/${{ github.repository }}/releases/latest/download/mobile-doctor.apk)
+            - **PWA (ডাউনলোড ছাড়া):** https://rohanmakesbd.github.io/Mobile-Doctor/
+            - **SHA-256:** সংযুক্ত `.sha256` ফাইলে
+
+            > এই APK-টি সাইডলোডের জন্য নিজস্ব কী দিয়ে সাইন করা। Play Store সংস্করণের সিগনেচার
+            > আলাদা — একটির ওপর অন্যটি ইনস্টল হবে না, তাই একটি সোর্স বেছে নিন।
+          files: |
+            mobile-doctor.apk
+            mobile-doctor-${{ steps.version.outputs.name }}.apk
+            mobile-doctor-${{ steps.version.outputs.name }}.apk.sha256
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/bundle/release/app-release.aab.sha256
+
+      - name: Summary
+        run: |
+          echo "### ✅ v${{ steps.version.outputs.name }} প্রকাশিত" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "স্টেবল লিঙ্ক: https://github.com/${{ github.repository }}/releases/latest/download/mobile-doctor.apk" >> "$GITHUB_STEP_SUMMARY"

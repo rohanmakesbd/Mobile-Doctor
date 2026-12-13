@@ -9,7 +9,7 @@ on:
 
 jobs:
   preflight:
-    name: Preflight check
+    name: Preflight + tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,11 +21,20 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      - name: Setup Java (needed by the Android lint step only)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
       - name: Install dev dependencies
         run: npm ci
 
-      - name: Preflight check (assets + manifest + workflows)
+      - name: Preflight check (assets + manifest + workflows + version)
         run: npm run check
 
       - name: Headless DOM end-to-end test
         run: npm test
+
+      - name: Update-flow test (PWA + APK one-tap update)
+        run: npm run test:update

@@ -27,7 +27,7 @@
       </a>
       <div class="topbar-actions">
         <button class="btn btn-ghost btn-sm" id="btn-top-install" type="button">⬇ ইনস্টল</button>
-        <button class="btn btn-ghost btn-sm" id="btn-top-update" type="button">🔔 আপডেট</button>
+        <button class="btn btn-ghost btn-sm hidden" id="btn-top-update" type="button">🔔 আপডেট</button>
       </div>
     </header>
 
@@ -66,7 +66,7 @@
           <div class="field-row">
             <div class="field">
               <label for="input-year">📅 কখন কিনেছেন</label>
-              <input type="number" id="input-year" min="2000" max="2026" placeholder="যেমন: 2023" inputmode="numeric" />
+              <input type="number" id="input-year" min="2000" max="2100" placeholder="যেমন: 2023" inputmode="numeric" />
             </div>
             <div class="field">
               <label for="select-condition">অবস্থা</label>
@@ -149,6 +149,55 @@
         </div>
       </section>
 
+      <!-- ═══ UPDATE ═══ -->
+      <section id="screen-update" class="screen hidden always-hidden">
+        <input type="hidden" id="screen-update-return" value="screen-home" />
+        <div class="update-hero card">
+          <span class="update-ico" aria-hidden="true">🚀</span>
+          <h2>নতুন আপডেট এসেছে</h2>
+          <p class="card-sub">আপনার অ্যাপ আপডেট করলেই নতুন সব ফিচার পাবেন</p>
+
+          <div class="version-swap" role="group" aria-label="সংস্করণ">
+            <div class="vbox">
+              <span class="vlabel">এখন</span>
+              <span class="vnum old" id="update-current-version">—</span>
+            </div>
+            <span class="varrow" aria-hidden="true">→</span>
+            <div class="vbox">
+              <span class="vlabel">নতুন</span>
+              <span class="vnum new" id="update-next-version">—</span>
+            </div>
+          </div>
+
+          <div class="update-meta">
+            <span class="chip" id="update-date"></span>
+            <span class="chip" id="update-size"></span>
+          </div>
+
+          <div class="update-notes">
+            <b>এই আপডেটে কী আছে</b>
+            <pre id="update-notes">নতুন সংস্করণে উন্নয়ন ও বাগ ফিক্স রয়েছে।</pre>
+          </div>
+
+          <div class="update-progress hidden" id="update-progress">
+            <div class="up-track"><div class="up-fill" id="update-progress-bar"></div></div>
+            <span id="update-progress-label">0%</span>
+          </div>
+
+          <div class="notice hidden" id="update-permission-note" role="note">
+            <span class="warn-icon" aria-hidden="true">⚙️</span>
+            <span>প্রথমবার Android-এ “এই সোর্স থেকে অ্যাপ ইনস্টল” অনুমতি দিতে হবে — একবারই।</span>
+          </div>
+
+          <div class="update-actions">
+            <button class="btn btn-primary btn-lg" id="btn-update-install" type="button" data-action="apk">⬇ আপডেট ইনস্টল করুন</button>
+            <button class="btn btn-ghost btn-sm" id="btn-update-later" type="button">পরে করব</button>
+          </div>
+          <p class="update-hint" id="update-hint"></p>
+          <button class="btn btn-ghost btn-sm update-cancel hidden" id="btn-update-cancel" type="button">ডাউনলোড বাতিল</button>
+        </div>
+      </section>
+
       <!-- ═══ REPORT ═══ -->
       <section id="screen-report" class="screen hidden"></section>
     </main>
@@ -156,6 +205,11 @@
     <footer class="footer">
       <p><strong>মোবাইল ডক্টর</strong> — Mobile Doctor</p>
       <p>ব্রাউজারভিত্তিক ডিভাইস পরীক্ষক · কোনো ডেটা সার্ভারে যায় না · GitHub <span class="heart">❤</span> তৈরি</p>
+      <p class="footer-version">
+        <button type="button" class="linklike" id="footer-version">সংস্করণ <span id="app-version-label">—</span></button>
+        <span aria-hidden="true"> · </span>
+        <a class="linklike" href="./privacy.html">প্রাইভেসি পলিসি</a>
+      </p>
     </footer>
   </div>
 
@@ -168,11 +222,11 @@
   </div>
 
 
-  <!-- In-app update banner -->
+  <!-- In-app update banner (non-blocking; the full screen opens on launch) -->
   <div class="update-banner hidden" id="update-banner" role="alert" aria-live="polite">
-    <span class="u-ico" aria-hidden="true">🔄</span>
-    <span class="u-txt"><b>অ্যাপ আপডেট আছে</b><span id="update-banner-text">অ্যাপের নতুন সংস্করণ এসেছে — এখনই আপডেট করুন</span></span>
-    <button class="btn btn-primary btn-sm" id="update-banner-btn" type="button">আপডেট করুন</button>
+    <span class="u-ico" aria-hidden="true">🚀</span>
+    <span class="u-txt"><b>নতুন আপডেট প্রস্তুত</b><span id="update-banner-text">এক ট্যাপে আপডেট করুন</span></span>
+    <button class="btn btn-primary btn-sm" id="update-banner-btn" type="button">দেখুন</button>
     <button class="btn btn-ghost btn-sm" id="update-banner-dismiss" type="button" aria-label="বন্ধ করুন">✕</button>
   </div>
 

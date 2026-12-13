@@ -35,7 +35,8 @@
 - **Vanilla HTML / CSS / JavaScript** (ES modules) — কোনো বিল্ড-ধাপ, কোনো ফ্রেমওয়ার্ক
 - **PWA** — `manifest.webmanifest` + `service-worker.js` (অফলাইন, Add to Home Screen)
 - **GitHub Pages** — `.github/workflows/deploy.yml` দিয়ে গিটহাব থেকেই রান
-- **CI** — GitHub Actions (`ci.yml`): প্রিফ্লাইট চেক + headless DOM end-to-end টেস্ট
+- **Android** — Capacitor 8 (WebView shell) + একটি কাস্টম নেটিভ প্লাগইন (`ApkUpdaterPlugin`) এক-ট্যাপ ইন-অ্যাপ আপডেটের জন্য
+- **CI/CD** — GitHub Actions: `ci.yml` (প্রিফ্লাইট + ২টি headless end-to-end টেস্ট), `deploy.yml` (Pages), `release-apk.yml` (সাইন করা APK/AAB → GitHub Releases)
 - **কোনো third-party frontend dependency নেই** — শুধু vanilla + browser APIs
 
 ## 🚀 কিভাবে চালাবেন (Local)
@@ -52,73 +53,112 @@ python3 -m http.server 8080
 ডেভেলপমেন্ট টুলস:
 
 ```bash
-npm install            # devDependencies (jsdom + esbuild, শুধু টেস্টের জন্য)
-npm run check          # প্রিফ্লাইট — সব এক্সরেস করা assets না থাকা পর্যন্ত এন্ড-টু-এন্ড চেক
-npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuild)
+npm install              # devDependencies (jsdom + esbuild + Capacitor CLI, টেস্ট/বিল্ডের জন্য)
+npm run check            # প্রিফ্লাইট — assets, manifest, version sync, Android প্রজেক্ট
+npm test                 # headless DOM end-to-end টেস্ট (jsdom + esbuild)
+npm run test:update      # আপডেট ফ্লো টেস্ট — PWA reload + APK এক-ট্যাপ ইনস্টল + পারমিশন
+npm run version:show     # বর্তমান সংস্করণ দেখুন
+npm run version:bump patch
 ```
 
 ## 🌐 গিটহাবে রান — GitHub Pages
 
-অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় — একটি GitHub Actions ওয়ার্কফ্লো দিয়ে। সম্পূর্ণ ক্লিক-পাথ:
+অ্যাপটি GitHub Pages-এ ডিপ্লয় হয় (`.github/workflows/deploy.yml`), এবং
+`version.json`-ও একইসাথে প্রকাশিত হয় যাতে PWA/ব্রাউজার সংস্করণ জানে কে নতুন।
 
-1. repo homepage → `Settings` → বাম সাইডবার → **General**
-2. নিচে **Danger Zone** → **Change visibility**
-3. ডায়ালগ-এ **Make public** সিলেক্ট করো, repo-এর নাম টাইপ করে **I understand, change repository visibility** চাপো
-4. repo homepage ফিরে `Settings` → **Pages**
-5. **Source** ড্রপডাউন থেকে **GitHub Actions** সিলেক্ট করো → **Save** করো
-6. `Actions` ট্যাব → বাম মিটার → **Deploy to GitHub Pages** → সবুজ **Run workflow** বাটন → ডায়ালগ-এ branch **main** রেখে **Run workflow** চাপো (অথবা `main`-এ পুশ করলে স্বয়ংক্রিয় রান হবে)
-7. কয়েক সেকেন্ড পর `Actions → Deploy to GitHub Pages → ✅ success` দেখলেই `Settings → Pages` পেজ-এ URL দেখবে: `https://rohanmakesbd.github.io/Mobile-Doctor/`
+- **লাইভ URL:** https://rohanmakesbd.github.io/Mobile-Doctor/
+- `main`-এ পুশ করলেই ডিপ্লয় হয়; হাতে চালাতে `Actions → Deploy to GitHub Pages → Run workflow`
+- Pages সোর্স **GitHub Actions**-এ সেট থাকতে হবে (Settings → Pages)
 
-> 💡 টিপ: private repo থাকলে `Setup Pages` স্টপে ওয়ার্কফ্লো fail করতে পারত; এখন repo public হিসেবে সেট করা আছে। নিচের **Source: GitHub Actions** সেট শুধু নিশ্চিতভাবে সেট করা দিতে হবে — সেটি Settings UI-তে নিজেই করা হয় (API 403)।
+> ⚠️ **নোট:** GitHub Pages শুধু **public** repo-তে ফ্রি। repo private হলে Pages ডিপ্লয়
+> fail করবে (অথবা GitHub Pro লাগবে)। বর্তমানে repo public।
 
 অ্যাপটি রেপোর রুট ডিরেক্টরিতে রয়েছে — `base` path কনফিগারেশন প্রয়োজন নেই।
 
-## 📱 Android APK — কিভাবে ডাউনলোড করবেন
+## 📱 Android APK — একবার ইনস্টল, তারপর অ্যাপ নিজেই আপডেট হবে
 
-গিটহাব **Actions** দিয়ে **APK** বানানো যায় (Capacitor + Gradle)। ধাপে ধাপে:
+APK আর "GitHub Actions → artifact খুঁজে ডাউনলোড" করার দরকার নেই। প্রতিটি শিপে একটি
+**release-signed APK** স্বয়ংক্রিয়ভাবে GitHub Releases-এ প্রকাশিত হয়, এবং অ্যাপ নিজেই
+নতুন সংস্করণ খুঁজে নেয়।
 
-1. repo → `Actions` ট্যাব → বাম মিটারে **Build APK (Android)** → সবুজ **Run workflow** বাটন ক্লিক করো
-2. ডায়ালগ-এ branch **main** রেখে **Run workflow** ক্লিক করো (অথবা `main`-এ পুশ করলেই স্বয়ংক্রিয় রান হবে)
-3. কিছুক্ষণ অপেক্ষা করো — ওয়ার্কফ্লো **✅ success** দেখলে হবে
-4. একই রানের পেজে **Artifacts** সেকশনে **mobile-doctor-debug-apk** ডাউনলোড করো (`app-debug.apk`)
+### প্রথমবার ইনস্টল (একবারই)
 
-> ⚠️ Debug APK — ব্যক্তিগত side-load-এ ঠিক, Play Store-এ নয়। Release/signing-এর জন্য নিজের keystore লাগবে — প্রয়োজনে সেটিও কনফিগার করতে পারি।
+1. মোবাইলে খুলুন: **https://github.com/rohanmakesbd/Mobile-Doctor/releases/latest**
+2. `mobile-doctor.apk` ডাউনলোড করে খুলুন
+3. Android জিজ্ঞেস করলে **"এই সোর্স থেকে ইনস্টল করার অনুমতি দিন"** চালু করুন (একবার)
 
-**ডাউনলোড করে চালানো**: APK-র ফাইলটি Android মোবাইলে খুলুন (Settings → Apps → Install unknown apps চালু করার প্রয়োজন হতে পারে)।
+> Play Store-এ প্রকাশিত হলে Play Store থেকেই ইনস্টল করুন — নিচে "Play Store" দেখুন।
 
-**PWA অপশন** — APK না বানিয়েও `Add to Home Screen` দিয়ে অ্যাপ ইনস্টল করতে পারেন (ডাউনলোড দরকার নেই)।
+### এরপর: নতুন আপডেট এলে
 
-## 🔔 অ্যাপ আপডেট — ইন-অ্যাপ নোটিফিকেশন
+1. অ্যাপ খুললেই **আপডেট পেজ** আসে (বর্তমান → নতুন সংস্করণ, রিলিজ নোট, সাইজ)
+2. **⬇ আপডেট ইনস্টল করুন** চাপুন
+3. APK ডাউনলোড হয় (প্রোগ্রেসসহ) → Android-এর ইনস্টলার নিজে খোলে → **Install** চাপুন
 
-যখন নতুন কোড `main`-এ push হবে (Pages deploy + APK build), অ্যাপটি স্বয়ংক্রিয়ভাবে পুরনো সংস্করণে আপডেট বিজ্ঞপ্তি দেখায় — প্রতীক: 🔔
+অ্যাপ, ডেটা, সেটিংস সব অপরিবর্তিত থাকে (in-place update)। "পরে করব" চাপলে আপডেট
+স্ক্রিন বন্ধ হয় কিন্তু টপবারে 🔔 বাটন থেকে যখন খুশি আবার খোলা যায়।
 
-**কীভাবে কাজ করে:**
-1. প্রতিটি deploy-এ `version.json` (git SHA + timestamp) fresh stamp করা হয় (`deploy.yml` / `build-apk.yml`)
-2. অ্যাপটি page load এ `version.json` fetch করে — যদি সংস্করণ বদলে থাকে (ই ধরনের `b49bc3a-20261213050000`), তবে **🔄 আপডেট  banner** দেখায়
-3. **PWA / Browser**: "আপডেট করুন" বাটনে চাপলে নতুন service worker সক্রিয় হয় → স্বয়ংক্রিয় রিলোড (নতুন UI/সেটআপ)
-4. **APK (Android)**: Self-install করা যাবে না (Android নিয়ম) — banner-এ **"लिঙ্ক কপি করুন"** বাটন → GitHub Actions-এ নতুন APK ডাউনলোড → install
+### প্রযুক্তিগতভাবে এটি কীভাবে কাজ করে
 
-**Footer / manual**: উপরের টপে **🔔 আপডেট** বাটন দিয়ে manually check করা যায় (নেটওয়ার্ক/CORS সমস্যা হলে toast দেখায়)।
+| ধাপ | কী হয় |
+|---|---|
+| ১ | `.github/workflows/release-apk.yml` `version.json` থেকে versionName/versionCode নিয়ে **release APK + AAB** বানায় |
+| ২ | `apksigner` দিয়ে যাচাই করে `mobile-doctor.apk`, `mobile-doctor-<version>.apk`, `.aab` ও `.sha256` GitHub Release-এ প্রকাশ করে |
+| ৩ | অ্যাপ চালু হলে `js/update-core.js` GitHub Releases API থেকে সর্বশেষ রিলিজ পড়ে |
+| ৪ | versionCode বেশি হলে `js/update.js` আপডেট পেজ খোলে |
+| ৫ | APK-তে বাটনটি নেটিভ `ApkUpdater` প্লাগইন ডাকে (`android/app/src/main/java/com/mobiledoctor/app/ApkUpdaterPlugin.java`) |
+| ৬ | প্লাগইন `DownloadManager` দিয়ে APK নামায় → `FileProvider` URI → `ACTION_VIEW` → সিস্টেম ইনস্টলার |
 
-অতিরিক্ত: `service-worker.js` এ `version.json` কখনো cache হয় না (সবসময় fresh) এবং পুরনো cache স্বয়ংক্রিয় delete হয়।
+> 🔐 **সিগনেচার কেন গুরুত্বপূর্ণ:** Android একই প্যাকেজের নতুন সংস্করণ ইনস্টল করে *শুধু*
+> আগেরটির মতো একই কী দিয়ে সাইন করা থাকলে। তাই সাইডলোড বিল্ডের জন্য একটি স্থায়ী কী
+> `android/keystore/mobile-doctor-sideload.p12`-এ রাখা আছে (পাবলিক, শুধু ফ্রি সাইডলোডের
+> জন্য)। Play-এর জন্য আলাদা আপলোড কী — দেখুন `android/keystore/README.md`।
 
-## ✏️ অ্যাপের নাম পরিবর্তন / app rename
+### PWA (ডাউনলোড ছাড়া)
 
-অ্যাপের নামটি **তিন জায়গায়** থাকে — সেগুলিকে একসাথে পরিবর্তন করতে হবে, নয়তো সূচক/টাইল/launcher আলাদা পড়বে:
+ব্রাউজারে https://rohanmakesbd.github.io/Mobile-Doctor/ খুলে **"Add to Home Screen"**।
+PWA-তে আপডেট এক ট্যাপেই হয় — service worker নতুন ফাইল নেয় এবং অ্যাপ নিজেই রিলোড হয়;
+একটি APK-ও ডাউনলোড করতে হয় না।
 
-1. **Android APK** — `.github/workflows/build-apk.yml` এ `npx cap init` কমান্ডের প্রথম আর্গুমেন্ট (বর্তমানে `"মোবাইল ডক্টর"`)
-2. **PWA / iOS / Add to Home Screen** — `index.html` এ `<title>` ও `apple-mobile-web-app-title`, `manifest.webmanifest` এ `"name"`/`"short_name"`
+### রিলিজ প্রকাশ করা (ডেভেলপার)
 
-তারপর **GitHub UI → Actions → Build APK (Android) → Run workflow** ক্লিক করে আবার APK বানান (অথবা `main`-এ পুশ করেই)। PWA-র নামের জন্য আপনার মোবাইলে `Settings → Apps → PWA` refresh করতে হবে (force-stop + reopen অথবা home screen থেকে অ্যাপ delete করে পুনরায় ইনস্টল)।
+```bash
+npm run version:bump patch   # অথবা: minor / major, বা npm run version:set 1.2.0
+git commit -am "feat: …" && git push        # main-এ পুশ → Release APK ওয়ার্কফ্লো নিজেই বাকিটা করে
+```
 
-## 🔁 অ্যাপে আপডেট — কিভাবে নতুন বিল্ড এসে যাবে
+অথবা GitHub UI → **Actions → Release APK → Run workflow** → bump বেছে নিন।
+ওয়ার্কফ্লো নিজেই: ভার্সন বাড়ায় → সাইন করে → APK/AAB যাচাই করে → Release প্রকাশ করে
+→ `version.json` কমিট করে। একই ভার্সন আগে প্রকাশিত থাকলে স্বয়ংক্রিয়ভাবে পরের patch-এ যায়,
+তাই প্রতিটি APK আগেরটির ওপর ইনস্টল হয়।
 
-বর্তমান `main`-এ পুশ করা হলে দুইটি ওয়ার্কফ্লো স্বয়ংক্রিয় রান হয়:
+## 🏪 Google Play Store
 
-- **Deploy to GitHub Pages** → অ্যাপের PWA সংস্করণ রিনিউ → service worker নতুন cache দিয়ে নতুন শেল ইনস্টল করে
-- **Build APK (Android)** → `mobile-doctor-debug-apk` artifact রিনিউ → আপনার মোবাইলে নতুন APK ডাউনলোড করে sideload করতে হবে
+অ্যাপটি Play Store-এর জন্য প্রস্তুত — তবে দুটি জিনিস **আপনাকে** একবার করতে হবে
+(এগুলো কোডে করা যায় না):
 
-নতুন **পুল রিকোয়েস্ট** পাঠালে স্বয়ংক্রিয়ভাবে ওয়ার্কফ্লো রান হয়নি — **PR-কে merge করলে** `main`-এ push হয়, তবেই অ্যাপের রিনিউ হয়। PR শুধু review-এর জন্য।
+1. **আপলোড কী** — `android/keystore/README.md` দেখে `ANDROID_KEYSTORE_BASE64` ইত্যাদি
+   সিক্রেট সেট করুন (Play নিজের আপলোড কী দাবি করে)।
+2. **Play Console অ্যাকাউন্ট** — `store/listing/play-listing-bn.md`-এর কপি, ডেটা-সেফটি
+   উত্তর ও `store/assets/`-এর গ্রাফিক্স দিয়ে লিস্টিং তৈরি করুন, তারপর
+   `android/app/build/outputs/bundle/release/app-release.aab` আপলোড করুন।
+
+> ⚠️ **Play পলিসি:** Play-তে প্রকাশিত অ্যাপ নিজে নিজে APK ইনস্টল (self-update) করতে
+> পারে না। Play-এর জন্য বিল্ডে `REQUEST_INSTALL_PACKAGES` পারমিশন বাদ দিতে হবে এবং
+> `js/update-core.js`-এ `PLAY_STORE_ID` সেট করতে হবে — তখন আপডেট পেজ স্বয়ংক্রিয়ভাবে
+> "Play Store থেকে আপডেট করুন" দেখাবে।
+
+## ✏️ অ্যাপের নাম / আইকন বদলানো
+
+| কী | কোথায় |
+|---|---|
+| Android অ্যাপের নাম | `android/app/src/main/res/values/strings.xml` (`app_name`, `title_activity_main`) |
+| Android অ্যাপ আইডি | `capacitor.config.json` (`appId`) + `android/app/build.gradle` (`applicationId`, `namespace`) + জাভা প্যাকেজ ফোল্ডার |
+| PWA নাম | `index.html` (`<title>`, `apple-mobile-web-app-title`) + `manifest.webmanifest` (`name`, `short_name`) |
+| লঞ্চার আইকন | `assets/icon-512.png` → তারপর Play-এর জন্য `store/assets/play-icon-512.png` |
+
+আইকন বদলালে `store/assets/render_feature.py` আবার চালিয়ে feature graphic নতুন করে নিন।
+নাম/আইডি বদলানোর পর: `npm run check && npm test && npm run test:update`।
 
 ## 🎚️ এটি যাচাই করে কিন্তু যাচাই করতে পারে না
 
@@ -131,26 +171,41 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 ## 📁 প্রজেক্ট কাঠামো
 
 ```
-index.html              — PWA HTML shell (Bengali-first UI)
-css/styles.css          — ডার্ক গ্লাস + স্বাস্থ্য CSS
-js/app.js               — মডেল/স্ক্যান/রিপোর্ট orchestration
-js/detect.js            — ব্রাউজার ক্যামেরা/CPU/GPU/ব্যাটারি/স্মৃতি/স্টোরেজ/নেটওয়ার্ক detection
-js/report.js           — আনুমানিক health/price/risk/games engine
-js/data.js             — ডিভাইস ক্যাটালগ + গেম তালিকা + Best For তালিকা
-manifest.webmanifest   — PWA manifest (system integration)
-service-worker.js      — অ্যাপ শেল precache
-assets/                — app icon ও favicon
-assets/fonts/          — bundle করা Noto Sans Bengali ফন্ট (বাংলা+ল্যাটিন, offline)
-scripts/check.js       — preflight asset/manifest validator (CI)
-scripts/test-dom.mjs   — headless DOM end-to-end টেস্ট (CI)
-.github/workflows/     — CI + Pages deploy
+index.html                     — PWA HTML shell (হোম / ফর্ম / স্ক্যান / রিপোর্ট / আপডেট)
+privacy.html                   — প্রাইভেসি পলিসি (Play Store-এর জন্য আবশ্যক)
+css/styles.css                 — ডার্ক গ্লাস থিম + আপডেট স্ক্রিন
+js/app.js                      — মডেল/স্ক্যান/রিপোর্ট orchestration
+js/detect.js                   — ব্রাউজার ক্যামেরা/CPU/GPU/ব্যাটারি/স্মৃতি/স্টোরেজ/নেটওয়ার্ক detection
+js/report.js                   — আনুমানিক health/price/risk/games engine
+js/data.js                     — ডিভাইস ক্যাটালগ + গেম তালিকা + Best For তালিকা
+js/update-core.js              — রিলিজ ফিড (GitHub Releases + version.json), ভার্সন তুলনা
+js/update.js                   — আপডেট পেজ, প্রোগ্রেস, এক-ট্যাপ ইনস্টল
+manifest.webmanifest           — PWA manifest
+service-worker.js              — অ্যাপ শেল precache
+version.json                   — 🔴 সংস্করণের একক সূত্র (versionName + versionCode)
+capacitor.config.json          — Android অ্যাপ আইডি/নাম/সেটিংস
+android/                       — নেটিভ অ্যান্ড্রয়েড প্রজেক্ট (কমিট করা, CLI-নির্ভর নয়)
+android/app/src/main/java/com/mobiledoctor/app/
+   ApkUpdaterPlugin.java       — APK ডাউনলোড + সিস্টেম ইনস্টলার (এক-ট্যাপ আপডেট)
+   MainActivity.java           — প্লাগইন রেজিস্ট্রেশন
+android/keystore/              — সাইডলোড সাইনিং কী + Play কী ইনস্ট্রাকশন
+assets/                        — app icon ও favicon
+assets/fonts/                  — bundle করা Noto Sans Bengali ফন্ট (বাংলা+ল্যাটিন, offline)
+scripts/check.js               — preflight (assets/manifest/version sync/Android) (CI)
+scripts/test-dom.mjs           — headless DOM end-to-end টেস্ট (CI)
+scripts/test-update.mjs        — আপডেট ফ্লো টেস্ট: PWA + APK + পারমিশন (CI)
+scripts/release-version.js     — ভার্সন bump/set ও Gradle স্ট্যাম্পিং
+store/                         — Play Store কপি, গ্রাফিক্স, রেন্ডার স্ক্রিপ্ট
+.github/workflows/              — ci.yml · deploy.yml · release-apk.yml
 ```
 
 ## 🔒 গোপনীয়তা ও প্রাইভাসি
 
-- কোনো সার্ভার নেই, কোনো API নেই, কোনো tracker নেই
-- IMEI/সিরিয়াল-মতো তথ্য শুধুমাত্র আপনার ব্রাউজারে থাকে (মেমরিতে, অস্থায়ী)
-- `Noto Sans Bengali` ফন্টটি লোকাল assets-এ bundle করা আছে (`assets/fonts/`) — ওয়েবনেটেই দরকার হয় না, অফলাইনও চলে
+- কোনো সার্ভার নেই, কোনো API নেই, কোনো tracker নেই, কোনো অ্যানালিটিক্স নেই
+- IMEI/সিরিয়াল-মতো তথ্য শুধুমাত্র আপনার ব্রাউজারে/অ্যাপে থাকে (মেমরিতে, অস্থায়ী)
+- ইন্টারনেট লাগে শুধু **আপডেট চেক** ও **APK ডাউনলোডে** (GitHub Releases)
+- `Noto Sans Bengali` ফন্টটি লোকাল assets-এ bundle করা আছে (`assets/fonts/`) — অফলাইনও চলে
+- সম্পূর্ণ প্রাইভেসি পলিসি: [privacy.html](privacy.html)
 
 ## 📄 লাইসেন্স
 
@@ -160,4 +215,4 @@ MIT — দেখুন [LICENSE](LICENSE)।
 
 ## English summary
 
-**Mobile Doctor** is a browser-based device doctor PWA (Bengali-first, also works on iOS/Android/Windows/macOS/Linux). It runs entirely in the browser — no backend — and installs as an app ("Add to Home Screen"). It inspects device model/OS, RAM, CPU cores + JS benchmark, screen refresh, cameras, battery, storage quota, network and GPU — then produces a health score, an estimated used-market price, old/refurbished risk flags, games-compatibility, best-use chips, and a physical-verification checklist for the parts the browser cannot see (IMEI, battery health, seals, physical specs). Deploys to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`; `.github/workflows/ci.yml` runs a preflight check and a headless DOM end-to-end test (esbuild + jsdom) on every push and PR.
+**Mobile Doctor** is a browser-based device doctor PWA (Bengali-first, also works on iOS/Android/Windows/macOS/Linux). It runs entirely in the browser — no backend — and installs as an app ("Add to Home Screen"). It inspects device model/OS, RAM, CPU cores + JS benchmark, screen refresh, cameras, battery, storage quota, network and GPU — then produces a health score, an estimated used-market price, old/refurbished risk flags, games-compatibility, best-use chips, and a physical-verification checklist for the parts the browser cannot see (IMEI, battery health, seals, physical specs). Deploys to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`. `.github/workflows/release-apk.yml` builds a **release-signed APK** and publishes it to GitHub Releases. The app ships a native Capacitor plugin (`ApkUpdaterPlugin`) so that when a newer `versionCode` is published, the app opens an in-app update page on launch and one tap downloads the APK and opens the Android installer — no manual GitHub visit. `.github/workflows/ci.yml` runs a preflight check plus two headless end-to-end tests (esbuild + jsdom): the full scan flow, and the update flow for both PWA and APK (including the one-time install permission detour).

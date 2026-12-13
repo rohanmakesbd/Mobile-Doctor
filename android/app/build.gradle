@@ -1,0 +1,108 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "com.mobiledoctor.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.mobiledoctor.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode rootProject.ext.appVersionCode
+        versionName rootProject.ext.appVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+/* ---------------------------------------------------------------
+   Release signing
+   • If ANDROID_KEYSTORE_* secrets are configured (GitHub Actions /
+     android/keystore.properties) they win — that is the Play upload key.
+   • Otherwise the committed sideload key is used, so that APKs
+     published on GitHub Releases keep a stable signature and
+     one-tap in-app updates keep working.
+   --------------------------------------------------------------- */
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+def signingStoreFile = null
+def signingStorePassword = null
+def signingKeyAlias = null
+def signingKeyPassword = null
+
+if (System.getenv('ANDROID_KEYSTORE_PATH')) {
+    signingStoreFile = file(System.getenv('ANDROID_KEYSTORE_PATH'))
+    signingStorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+    signingKeyAlias = System.getenv('ANDROID_KEY_ALIAS')
+    signingKeyPassword = System.getenv('ANDROID_KEY_PASSWORD') ?: signingStorePassword
+} else if (keystoreProps.getProperty('storeFile')) {
+    signingStoreFile = file(keystoreProps.getProperty('storeFile'))
+    signingStorePassword = keystoreProps.getProperty('storePassword')
+    signingKeyAlias = keystoreProps.getProperty('keyAlias')
+    signingKeyPassword = keystoreProps.getProperty('keyPassword') ?: signingStorePassword
+} else {
+    signingStoreFile = file('../keystore/mobile-doctor-sideload.p12')
+    signingStorePassword = 'sideload-mobile-doctor'
+    signingKeyAlias = 'mobile-doctor'
+    signingKeyPassword = 'sideload-mobile-doctor'
+}
+
+android {
+    signingConfigs {
+        release {
+            storeFile signingStoreFile
+            storePassword signingStorePassword
+            keyAlias signingKeyAlias
+            keyPassword signingKeyPassword
+            // PKCS12 for .p12/.pfx, JKS otherwise (also infer when the extension is missing)
+            storeType signingStoreFile != null && (signingStoreFile.name.toLowerCase().endsWith('.p12') || signingStoreFile.name.toLowerCase().endsWith('.pfx'))
+                ? 'PKCS12' : 'JKS'
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/*.kotlin_module']
+        }
+    }
+}
