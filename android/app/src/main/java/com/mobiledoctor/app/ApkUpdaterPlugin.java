@@ -65,6 +65,7 @@ public class ApkUpdaterPlugin extends Plugin {
     /* ── device / app info ─────────────────────────────────────── */
 
     @PluginMethod
+    @SuppressWarnings("deprecation")
     public void getInfo(PluginCall call) {
         JSObject ret = new JSObject();
         try {
@@ -107,7 +108,7 @@ public class ApkUpdaterPlugin extends Plugin {
     @PluginMethod
     public void download(PluginCall call) {
         String url = call.getString("url");
-        String version = call.getString("version", "");
+        String version = call.getString("version") == null ? "" : call.getString("version");
         if (url == null || url.isEmpty()) {
             call.reject("missing url");
             return;
@@ -223,6 +224,14 @@ public class ApkUpdaterPlugin extends Plugin {
 
     private boolean isDownloaded(long id) {
         return statusOf(id) == DownloadManager.STATUS_SUCCESSFUL;
+    }
+
+    /** Keep the download file name safe: only [a-z0-9._-], never path separators. */
+    private static String sanitize(String value) {
+        String v = value == null ? "" : value.trim();
+        v = v.replaceAll("[^a-zA-Z0-9._-]", "_");
+        if (v.isEmpty() || ".".equals(v) || "..".equals(v)) v = "latest";
+        return v.length() > 40 ? v.substring(0, 40) : v;
     }
 
     /* ── install ───────────────────────────────────────────────── */
