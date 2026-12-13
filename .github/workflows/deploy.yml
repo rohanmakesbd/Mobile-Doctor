@@ -2,8 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,21 +25,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Stamp app version (version.json)
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Read version.json
         run: |
-          set -e
-          # Content changes → new SHA → new version → banner (no timestamps)
-          VER="$(git rev-parse --short HEAD)"
-          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          printf '{"version":"%s","publishedAt":"%s","repoUrl":"https://github.com/rohanmakesbd/Mobile-Doctor","apkUrl":"https://github.com/rohanmakesbd/Mobile-Doctor/actions/workflows/build-apk.yml"}\n' "$VER" "$TS" > version.json
-          cat version.json
+          node -e "const v=require('./version.json');console.log('deploying', v.versionName, '(versionCode', v.versionCode + ')')"
 
       - name: Assemble static site
         run: |
           set -e
+          rm -rf _site
           mkdir -p _site
-          cp -r index.html manifest.webmanifest service-worker.js favicon.svg css js assets version.json _site/
-          ls -R _site
+          cp -r index.html privacy.html manifest.webmanifest service-worker.js favicon.svg css js assets version.json _site/
+          ls -R _site | head -40
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

@@ -4,8 +4,18 @@ node_modules/
 # Build / assembled output
 _site/
 dist/
-android/
-capacitor.config.json
+
+# Capacitor sync output inside the committed Android project
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/
+android/app/build/
+android/build/
+android/.gradle/
+
+# Local signing config (Play upload key) — never commit
+android/keystore.properties
 
 # Logs
 *.log

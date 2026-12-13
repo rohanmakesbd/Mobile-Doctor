@@ -3,16 +3,18 @@
    Updates: the new service worker only activates after an explicit
    SKIP_WAITING message (from the in-app update banner).
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'mobile-doctor-v3';
+const CACHE = 'mobile-doctor-v4';
 
 const SHELL = [
   './index.html',
+  './privacy.html',
   './css/styles.css',
   './js/app.js',
   './js/detect.js',
   './js/data.js',
   './js/report.js',
   './js/update.js',
+  './js/update-core.js',
   './manifest.webmanifest',
   './favicon.svg',
   './assets/icon-192.png',
@@ -41,7 +43,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* In-app update banner: explicit user request to take over */
+/* In-app update screen: explicit user request to take over */
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

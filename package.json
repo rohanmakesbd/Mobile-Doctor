@@ -7,6 +7,11 @@
   "scripts": {
     "check": "node scripts/check.js",
     "test": "node scripts/test-dom.mjs",
+    "test:update": "node scripts/test-update.mjs",
+    "version:show": "node scripts/release-version.js --show",
+    "version:bump": "node scripts/release-version.js bump",
+    "version:set": "node scripts/release-version.js set",
+    "android:sync": "npx cap sync android",
     "serve": "python3 -m http.server 8080"
   },
   "license": "MIT",
@@ -14,6 +19,7 @@
     "@capacitor/android": "^8.7.1",
     "@capacitor/cli": "^8.7.1",
     "esbuild": "^0.28.2",
-    "jsdom": "^31.2.0"
+    "jsdom": "^31.2.0",
+    "@capacitor/core": "^8.7.1"
   }
 }

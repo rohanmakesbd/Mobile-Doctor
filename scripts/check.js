@@ -71,22 +71,66 @@ console.log('\n[ version.json ]');
 try {
   const v = JSON.parse(read('version.json'));
   ok('version.json is valid JSON');
-  if (!v.version) bad('version.json.version missing');
+  if (!v.versionName || !v.versionCode) bad('version.json needs versionName + versionCode');
 } catch (e) { bad(`version.json: ${e.message}`); }
 
 /* ── JS modules ── */
 console.log('\n[ JS modules ]');
-for (const f of ['js/app.js', 'js/detect.js', 'js/data.js', 'js/report.js', 'js/update.js']) {
+for (const f of ['js/app.js', 'js/detect.js', 'js/data.js', 'js/report.js', 'js/update.js', 'js/update-core.js']) {
   if (exists(f)) ok(f);
   else bad(`missing JS module: ${f}`);
 }
 
 /* ── GitHub workflows ── */
 console.log('\n[ GitHub workflows ]');
-for (const f of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', '.github/workflows/build-apk.yml']) {
+for (const f of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', '.github/workflows/release-apk.yml']) {
   if (exists(f)) ok(f);
   else bad(`missing workflow: ${f}`);
 }
+
+/* ── version consistency (version.json ⇄ android/app_version.xml) ── */
+console.log('\n[ version consistency ]');
+try {
+  const v = JSON.parse(read('version.json'));
+  const expected = String(v.versionName).split('-')[0].split('.')
+    .reduce((acc, n, i) => acc + (parseInt(n, 10) || 0) * [10000, 100, 1][i], 0);
+  if (v.versionCode !== expected) bad(`versionCode ${v.versionCode} does not match versionName ${v.versionName} (expected ${expected})`);
+  else ok(`versionCode ${v.versionCode} matches versionName ${v.versionName}`);
+
+  const xml = read('android/app/src/main/res/values/app_version.xml');
+  const code = (xml.match(/app_version_code">(\d+)</) || [])[1];
+  const name = (xml.match(/app_version_name"[^>]*>([^<]+)</) || [])[1];
+  if (code !== String(v.versionCode)) bad(`app_version.xml code ${code} ≠ version.json ${v.versionCode} (run npm run version:bump)`);
+  else if (name !== v.versionName) bad(`app_version.xml name ${name} ≠ version.json ${v.versionName}`);
+  else ok('android app_version.xml is in sync');
+} catch (e) { bad(`version consistency: ${e.message}`); }
+
+/* ── Android project (in-app updater) ── */
+console.log('\n[ Android project ]');
+for (const f of [
+  'android/app/build.gradle',
+  'android/settings.gradle',
+  'android/variables.gradle',
+  'android/gradlew',
+  'android/app/src/main/AndroidManifest.xml',
+  'android/app/src/main/java/com/mobiledoctor/app/MainActivity.java',
+  'android/app/src/main/java/com/mobiledoctor/app/ApkUpdaterPlugin.java',
+  'android/app/src/main/res/xml/file_paths.xml',
+  'android/keystore/mobile-doctor-sideload.p12',
+  'capacitor.config.json',
+]) {
+  if (exists(f)) ok(f);
+  else bad(`missing Android file: ${f}`);
+}
+try {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  for (const perm of ['REQUEST_INSTALL_PACKAGES', 'INTERNET', 'CAMERA']) {
+    if (manifest.includes(perm)) ok(`manifest permission ${perm}`);
+    else bad(`AndroidManifest.xml missing ${perm}`);
+  }
+  if (manifest.includes('${applicationId}.fileprovider')) ok('FileProvider authority declared');
+  else bad('AndroidManifest.xml missing the FileProvider');
+} catch (e) { bad(`android manifest: ${e.message}`); }
 
 console.log(failed ? '\nPREFLIGHT FAILED ✗' : '\nPREFLIGHT PASSED ✓');
 process.exit(failed ? 1 : 0);

@@ -458,3 +458,88 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* when both banners show, nudge the update banner up */
 body:has(.install-banner:not(.hidden)) .update-banner { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px); }
+
+/* ================================================
+   Update screen (the full-page, one-tap updater)
+   ================================================ */
+.update-hero {
+  max-width: 560px;
+  margin: 22px auto 10px;
+  text-align: center;
+  padding: 26px 20px 22px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.update-hero .update-ico {
+  font-size: 2.6rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 18px rgba(52, 211, 153, 0.35));
+  animation: floaty 3.4s ease-in-out infinite;
+}
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.update-hero h2 { margin: 4px 0 0; font-size: 1.5rem; font-weight: 800; }
+.update-hero .card-sub { margin: 0 0 10px; }
+
+.version-swap {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin: 6px 0 4px; width: 100%;
+}
+.version-swap .vbox {
+  flex: 1; min-width: 0; max-width: 190px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 12px 10px;
+  display: grid; gap: 4px;
+}
+.version-swap .vlabel { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.04em; }
+.version-swap .vnum { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.version-swap .vnum.old { color: var(--text-dim); }
+.version-swap .vnum.new { color: var(--accent-3); text-shadow: 0 0 24px rgba(52, 211, 153, 0.35); }
+.version-swap .varrow { font-size: 1.3rem; color: var(--text-muted); }
+
+.update-meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 0; }
+.update-meta .chip:empty { display: none; }
+
+.update-notes { width: 100%; text-align: right; margin: 14px 0 4px; }
+.update-notes b { display: block; font-size: 0.9rem; margin-bottom: 6px; color: var(--text); }
+.update-notes pre {
+  margin: 0; white-space: pre-wrap; word-break: break-word;
+  font-family: var(--font); font-size: 0.88rem; line-height: 1.75;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 14px; max-height: 180px; overflow: auto;
+}
+
+.update-progress { width: 100%; margin: 12px 0 2px; display: grid; gap: 7px; justify-items: center; }
+.update-progress .up-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.update-progress .up-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #22d3ee);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+}
+.update-progress span { font-size: 0.85rem; font-weight: 700; color: var(--accent-3); }
+
+.update-actions { display: grid; gap: 9px; width: 100%; margin-top: 14px; }
+.update-actions .btn-lg { width: 100%; }
+.update-hint { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; margin: 4px 0 0; }
+.update-cancel { margin-top: 2px; }
+
+/* native (APK): PWA install chrome makes no sense */
+body.is-native #btn-top-install,
+body.is-native #install-banner { display: none !important; }
+
+.linklike {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--text-dim); font: inherit; text-decoration: underline;
+  text-decoration-style: dotted; text-underline-offset: 3px;
+}
+.linklike:hover { color: var(--accent-3); }
+.footer-version { margin-top: 2px; }
+
+@media (max-width: 420px) {
+  .version-swap .vnum { font-size: 1.05rem; }
+  .version-swap { gap: 8px; }
+}
