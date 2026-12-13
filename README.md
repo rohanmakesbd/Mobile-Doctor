@@ -88,6 +88,20 @@ npm test               # headless DOM end-to-end টেস্ট (jsdom + esbuil
 
 **PWA অপশন** — APK না বানিয়েও `Add to Home Screen` দিয়ে অ্যাপ ইনস্টল করতে পারেন (ডাউনলোড দরকার নেই)।
 
+## 🔔 অ্যাপ আপডেট — ইন-অ্যাপ নোটিফিকেশন
+
+যখন নতুন কোড `main`-এ push হবে (Pages deploy + APK build), অ্যাপটি স্বয়ংক্রিয়ভাবে পুরনো সংস্করণে আপডেট বিজ্ঞপ্তি দেখায় — প্রতীক: 🔔
+
+**কীভাবে কাজ করে:**
+1. প্রতিটি deploy-এ `version.json` (git SHA + timestamp) fresh stamp করা হয় (`deploy.yml` / `build-apk.yml`)
+2. অ্যাপটি page load এ `version.json` fetch করে — যদি সংস্করণ বদলে থাকে (ই ধরনের `b49bc3a-20261213050000`), তবে **🔄 আপডেট  banner** দেখায়
+3. **PWA / Browser**: "আপডেট করুন" বাটনে চাপলে নতুন service worker সক্রিয় হয় → স্বয়ংক্রিয় রিলোড (নতুন UI/সেটআপ)
+4. **APK (Android)**: Self-install করা যাবে না (Android নিয়ম) — banner-এ **"लिঙ্ক কপি করুন"** বাটন → GitHub Actions-এ নতুন APK ডাউনলোড → install
+
+**Footer / manual**: উপরের টপে **🔔 আপডেট** বাটন দিয়ে manually check করা যায় (নেটওয়ার্ক/CORS সমস্যা হলে toast দেখায়)।
+
+অতিরিক্ত: `service-worker.js` এ `version.json` কখনো cache হয় না (সবসময় fresh) এবং পুরনো cache স্বয়ংক্রিয় delete হয়।
+
 ## ✏️ অ্যাপের নাম পরিবর্তন / app rename
 
 অ্যাপের নামটি **তিন জায়গায়** থাকে — সেগুলিকে একসাথে পরিবর্তন করতে হবে, নয়তো সূচক/টাইল/launcher আলাদা পড়বে:

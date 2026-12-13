@@ -5,6 +5,7 @@
 import { CATALOG, DEVICE_TYPES, CONDITION_LABELS } from './data.js';
 import * as Detect from './detect.js';
 import * as Report from './report.js';
+import { initUpdateCheck, checkForUpdate } from './update.js';
 
 /* ── helpers ───────────────────────────────────────────── */
 const $ = (s, el = document) => el.querySelector(s);
@@ -427,6 +428,7 @@ function boot() {
   buildModelOptions();
   initInstall();
   registerServiceWorker();
+  initUpdateCheck();
 
   // logo → home
   $('#logo-home').addEventListener('click', (e) => { e.preventDefault(); goHome(); });
@@ -440,6 +442,20 @@ function boot() {
       return;
     }
     toast('ব্রাউজার থেকে বাতিলে “Add to Home Screen” / “আইটেম যুক্ত করুন” করুন');
+  });
+
+  // topbar update check (manual)
+  const btnUpdate = $('#btn-top-update');
+  if (btnUpdate) btnUpdate.addEventListener('click', () => {
+    btnUpdate.disabled = true;
+    checkForUpdate({
+      silent: false,
+      onChange: (latest, found) => {
+        if (!latest) toast('আপডেট চেক করা যায়নি — ইন্টারনেট/CORS সমস্যা হতে পারে');
+        else if (!found) toast('অ্যাপটি বর্তমান সংস্করণে আছে ✓');
+        btnUpdate.disabled = false;
+      },
+    });
   });
 
   // hero CTA — an <a href="#screen-form">; intercept and switch screens
