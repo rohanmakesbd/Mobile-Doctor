@@ -48,8 +48,9 @@ async function main() {
   if (!modelSelect) fail('model select missing');
   const optionCount = window.document.querySelectorAll('#select-model option').length;
   if (optionCount < 10) fail(`expected >=10 model options, got ${optionCount}`);
-  if (!window.document.querySelector('#radar-stats .mini-bar')) fail('radar preview bars missing');
-  console.log('  ✓ home screen boots, model catalog loaded (%d options)', optionCount);
+  const stepStrip = window.document.querySelectorAll('#screen-home .steps-grid .step-item').length;
+  if (stepStrip !== 3) fail(`expected 3 simplified steps on home, got ${stepStrip}`);
+  console.log('  ✓ home screen boots, model catalog loaded (%d options), %d steps', optionCount, stepStrip);
 
   // ── form → scan ──
   $('#input-year').value = '2021';

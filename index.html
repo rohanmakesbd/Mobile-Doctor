@@ -13,9 +13,6 @@
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800;900&display=swap" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -23,7 +20,7 @@
 
     <header class="topbar">
       <a class="logo" href="#" id="logo-home">
-        <span class="logo-badge">
+        <span class="logo-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-5H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h5V4a1 1 0 0 1 1-1z"/></svg>
         </span>
         <span class="logo-name">মোবাইল ডক্টর<small>Mobile Doctor</small></span>
@@ -37,156 +34,116 @@
       <!-- ═══ HOME ═══ -->
       <section id="screen-home" class="screen">
         <div class="hero">
-          <div class="hero-pills">
-            <span class="pill">📱 মোবাইল</span>
-            <span class="pill">🍎 iPhone</span>
-            <span class="pill">💻 পিসি</span>
-            <span class="pill alt">100% ব্রাউজার-ভিত্তিক</span>
-          </div>
-          <h1>মোবাইল <span class="accent-word">ডক্টর</span><span class="en">Mobile Doctor</span></h1>
-          <p class="hero-sub">আপনার ডিভাইসের মডেল, RAM, ক্যামেরা, বয়স, অবস্থা, দাম, পারফরম্যান্স ও গেম সামর্থ্য — একসাথে ডাক্তারের মতো দেখুন। এই অ্যাপ মোবাইল, iPhone, পিসি সব চেক করবে।</p>
-          <div class="hero-cta">
-            <button class="btn btn-primary" id="btn-hero-start" type="button">🩺 এখনই স্ক্যান করুন</button>
-            <button class="btn btn-ghost" id="btn-how" type="button">কীভাবে কাজ করে</button>
-          </div>
-          <div class="hero-trust">
-            <span><span class="tick">✓</span> কোনো সার্ভারে ডেটা যায় না</span>
-            <span><span class="tick">✓</span> অফলাইন-প্রস্তুত অ্যাপ</span>
-            <span><span class="tick">✓</span> ফলাফল শেয়ার/ডাউনলোড</span>
-          </div>
-
-          <div class="radar-card">
-            <div class="radar-head">
-              <div style="display:flex;align-items:center;gap:9px"><span class="dot"></span><span class="radar-label">লাইভ স্ক্যান প্রিভিউ</span></div>
-              <span class="radar-label">SEC · 08:12:44</span>
-            </div>
-            <div class="radar-body">
-              <div class="radar-ring">
-                <span class="ring"></span>
-                <span class="ring"></span>
-                <span class="ring"></span>
-                <span class="sweep"></span>
-                <span class="core"></span>
-              </div>
-              <div class="radar-stats" id="radar-stats"></div>
-            </div>
-          </div>
+          <span class="hero-badge">🩺 ডিভাইস ডাক্তার</span>
+          <h1 class="hero-title">আপনার মোবাইল,<br /><span class="accent-word">স্বাস্থ্য</span> যাচাই করুন</h1>
+          <p class="hero-sub">মডেল, RAM, ক্যামেরা, বয়স, দাম, পারফরম্যান্স ও গেম সামর্থ্য — এক ক্লিকে, ব্রাউজারেই।</p>
+          <a href="#screen-form" id="btn-hero-start" class="btn btn-primary btn-lg">🩺 এখনই স্ক্যান করুন</a>
+          <p class="hero-trust">✓ কোনো ডেটা সার্ভারে যায় না · ✓ অফলাইন-প্রস্তুত · ✓ মোবাইল/iPhone/পিসি</p>
         </div>
 
-        <section id="how-it-works" class="card" style="max-width:860px;margin:34px auto 0">
-          <div class="card-title"><span class="icon">🩺</span> কীভাবে কাজ করে — ৩টি ধাপ</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px">
-            <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:16px">
-              <div style="font-size:1.6rem;margin-bottom:6px">1️⃣</div>
-              <div style="font-weight:800">তথ্য দিন</div>
-              <p class="card-sub" style="margin-top:6px;margin-bottom:0">মডেল, কত সালে কিনেছেন, অবস্থা, রিফাইন্ড কিনা — কিছুই বাধ্যতামূলক নয়।</p>
-            </div>
-            <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:16px">
-              <div style="font-size:1.6rem;margin-bottom:6px">2️⃣</div>
-              <div style="font-weight:800">স্ক্যান করুন</div>
-              <p class="card-sub" style="margin-top:6px;margin-bottom:0">স্ক্রিন, CPU, RAM, GPU, ক্যামেরা, ব্যাটারি, স্টোরেজ, নেটওয়ার্ক — সব ব্রাউজারে মিলিসেকেন্ডের মধ্যে।</p>
-            </div>
-            <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:16px;padding:16px">
-              <div style="font-size:1.6rem;margin-bottom:6px">3️⃣</div>
-              <div style="font-weight:800">রিপোর্ট পড়ুন</div>
-              <p class="card-sub" style="margin-top:6px;margin-bottom:0">স্বাস্থ্য স্কোর, আনুমানিক দাম, কত পুরনো/নতুন, গেম সামর্থ্য, জাল/রিফাইন্ড সন্দেহ — যা যা দরকার।</p>
-            </div>
-          </div>
-        </section>
+        <div class="steps-grid">
+          <div class="step-item"><span class="step-n">১</span><div><b>তথ্য দিন</b><p>মডেল ও অবস্থা</p></div></div>
+          <div class="step-item"><span class="step-n">২</span><div><b>স্ক্যান করুন</b><p>ব্রাউজারেই পরীক্ষা</p></div></div>
+          <div class="step-item"><span class="step-n">৩</span><div><b>রিপোর্ট পান</b><p>স্বাস্থ্য/দাম/গেম</p></div></div>
+        </div>
       </section>
 
       <!-- ═══ FORM ═══ -->
       <section id="screen-form" class="screen hidden">
         <div class="section-head">
           <h2>আপনার ডিভাইসের তথ্য</h2>
-          <p>যার তথ্য জানেন না — তা বাধ্যতামূলক নয়। স্ক্যান করা যাবে।</p>
+          <p>কিছুই বাধ্যতামূলক নয় — জানলে রিপোর্ট বেশি সঠিক হবে</p>
         </div>
-        <div class="card form-card">
-          <form id="form-card" autocomplete="off" novalidate>
-            <div class="field-grid">
-              <div class="field full">
-                <label for="select-model">মোবাইলের মডেল</label>
-                <select id="select-model"></select>
-                <div class="field-hint">যদি মডেল না জানেন — “অন্যান্য” সিলেক্ট করুন</div>
-              </div>
-              <div class="field">
-                <label for="input-year">কত সালে কিনেছেন</label>
-                <input type="number" id="input-year" min="2000" max="2026" placeholder="যেমন: 2023" />
-                <div class="field-hint">ঐচ্ছিক — বয়সের হিসেবের জন্য</div>
-              </div>
-              <div class="field">
-                <label for="select-condition">ডিভাইসের অবস্থা</label>
-                <select id="select-condition">
-                  <option value="new">নতুন</option>
-                  <option value="like-new" selected>প্রায় নতুন</option>
-                  <option value="good">ভাল</option>
-                  <option value="fair">মাঝারি/সামান্য চিটি</option>
-                  <option value="damaged">ক্ষতিগ্রস্ত</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="select-refurbished">রিফাইন্ড/রিস্টর করা?</label>
-                <select id="select-refurbished">
-                  <option value="no">না</option>
-                  <option value="yes">হ্যাঁ</option>
-                  <option value="unknown" selected>জানি না</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="select-replaced">কোনো অংশ বদলে দেওয়া?</label>
-                <select id="select-replaced">
-                  <option value="no">না</option>
-                  <option value="yes">হ্যাঁ (পর্দা/ক্যামেরা/ব্যাটারি)</option>
-                  <option value="unknown" selected>জানি না</option>
-                </select>
+
+        <form id="form-card" class="card form-card" autocomplete="off" novalidate>
+          <div class="field">
+            <label for="select-model">📱 মডেল</label>
+            <select id="select-model"></select>
+            <div class="field-hint">জানি না — “অন্যান্য/অজানা” সিলেক্ট করুন</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="input-year">📅 কখন কিনেছেন</label>
+              <input type="number" id="input-year" min="2000" max="2026" placeholder="যেমন: 2023" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="select-condition">অবস্থা</label>
+              <select id="select-condition">
+                <option value="new">নতুন</option>
+                <option value="like-new" selected>প্রায় নতুন</option>
+                <option value="good">ভাল</option>
+                <option value="fair">মাঝারি/সামান্য চিটি</option>
+                <option value="damaged">ক্ষতিগ্রস্ত</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="advanced">
+            <summary>আরও কোনো তথ্য? — রিফাইন্ড, অংশ বদলে দেওয়া, ওয়ার্নটি</summary>
+            <div class="advanced-body">
+              <div class="field-row">
+                <div class="field">
+                  <label for="select-refurbished">রিফাইন্ড/রিস্টর করা?</label>
+                  <select id="select-refurbished">
+                    <option value="no">না</option>
+                    <option value="yes">হ্যাঁ</option>
+                    <option value="unknown" selected>জানি না</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="select-replaced">কোনো অংশ বদলে দেয়া?</label>
+                  <select id="select-replaced">
+                    <option value="no">না</option>
+                    <option value="yes">হ্যাঁ (পর্দা/ক্যামেরা/ব্যাটারি)</option>
+                    <option value="unknown" selected>জানি না</option>
+                  </select>
+                </div>
               </div>
               <div class="field">
                 <label for="select-warranty">ওয়ার্নটি/রিপোর্ট — মামলা আছে?</label>
                 <select id="select-warranty">
-                  <option value="yes">আছে (কারিগরি সুবিধা)</option>
+                  <option value="yes">আছে</option>
                   <option value="no">নেই</option>
                   <option value="unknown" selected>জানি না</option>
                 </select>
-                <div class="field-hint">“মামলা” — এখানে সার্ভিস/ওয়ার্নটি/দাবি আলাদা আলাদা যত্ন নেওয়া</div>
-              </div>
-              <div class="field full">
-                <label for="input-imei">IMEI / সিরিয়াল — Optional</label>
-                <input type="text" id="input-imei" placeholder="শুধু আপনার নিজের ব্যক্তিগত তথ্য — কখনও বাইরে যায় না" maxlength="60" />
-                <div class="field-hint">এই অ্যাপ IMEI যাচাই করতে পারে না — শুধু রেকর্ড হিসেবে রাখে</div>
-              </div>
-              <div class="field full">
-                <label for="input-note">কোনো নোট? (ঐচ্ছিক)</label>
-                <textarea id="input-note" rows="2" placeholder="যেমন: নিজস্ব মেরামত করা আছে / দোকান থেকে আনা ফোন…"></textarea>
               </div>
             </div>
+          </details>
 
-            <div class="notice">
-              <span class="warn-icon">🔒</span>
-              <span>এই অ্যাপ সম্পূর্ণভাবে ব্রাউজারেই চলছে — আপনার IMEI, সিরিয়াল বা কোনো তথ্য কোনো সার্ভারে যায় না। রিপোর্টটি শুধু আপনার ব্রাউজারেই থাকে।</span>
-            </div>
+          <div class="notice" role="note">
+            <span class="warn-icon" aria-hidden="true">🔒</span>
+            <span>কোনো IMEI/সিরিয়াল/তথ্য কোনো সার্ভারে যায় না — রিপোর্ট ব্রাউজারেই থাকে।</span>
+          </div>
 
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-camera-permission" style="margin-bottom:6px">📷 ক্যামেরা লেবেল দেখাতে পারমিশন দিন (ঐচ্ছিক)</button>
+          <div class="field">
+            <label for="input-imei">IMEI / সিরিয়াল — ঐচ্ছিক</label>
+            <input type="text" id="input-imei" placeholder="শুধু আপনার নিজের ব্যক্তিগত তথ্য" maxlength="60" autocomplete="off" />
+            <div class="field-hint">শুধু রেকর্ডের জন্য — অ্যাপ IMEI যাচাই করতে পারে না</div>
+          </div>
 
-            <div class="form-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-form-back">← ফিরে</button>
-              <button type="button" class="btn btn-primary" id="btn-scan-start">🩺 এখনই স্ক্যান করুন</button>
-            </div>
-          </form>
-        </div>
+          <div class="field">
+            <label for="input-note">কোনো নোট? — ঐচ্ছিক</label>
+            <textarea id="input-note" rows="2" placeholder="যেমন: নিজস্ব মেরামত, দোকান থেকে আনা ফোন…"></textarea>
+          </div>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-camera-permission" style="margin-bottom:14px">📷 ক্যামেরা পারমিশন দিন (ঐচ্ছিক)</button>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-form-back">← ফিরে</button>
+            <button type="button" class="btn btn-primary" id="btn-scan-start">🩺 এখনই স্ক্যান করুন</button>
+          </div>
+        </form>
       </section>
 
       <!-- ═══ SCAN ═══ -->
       <section id="screen-scan" class="screen hidden">
         <div class="scan-wrap">
-          <div class="scan-radar">
-            <span class="ring r1"></span>
-            <span class="ring r2"></span>
-            <span class="ring r3"></span>
-            <span class="sweep"></span>
-            <span class="core"><span class="cross"><svg viewBox="0 0 24 24"><path d="M9 3h6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-5H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h5V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg></span></span>
-          </div>
           <h2 class="scan-title">ডিভাইস স্ক্যান চলছে…</h2>
-          <p class="scan-sub">ব্রাউজারে সব যাচাই করা হচ্ছে — কিছু মুহূর্ত অপেক্ষা করুন</p>
+          <p class="scan-sub">ব্রাউজারে সব যাচাই হচ্ছে — কিছু মুহূর্ত</p>
+          <div class="scan-track" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="scan-progress">
+            <div class="scan-fill" id="scan-fill"></div>
+          </div>
           <div class="steps" id="scan-steps"></div>
         </div>
       </section>
@@ -196,15 +153,15 @@
     </main>
 
     <footer class="footer">
-      <p><strong style="color:var(--text)">মোবাইল ডক্টর</strong> — Mobile Doctor</p>
+      <p><strong>মোবাইল ডক্টর</strong> — Mobile Doctor</p>
       <p>ব্রাউজারভিত্তিক ডিভাইস পরীক্ষক · কোনো ডেটা সার্ভারে যায় না · GitHub <span class="heart">❤</span> তৈরি</p>
     </footer>
   </div>
 
   <!-- PWA install banner -->
   <div class="install-banner hidden" id="install-banner">
-    <span style="font-size:1.6rem">📱</span>
-    <span class="i-txt"><b>মোবাইল ডক্টর</b>অ্যাপ ইনস্টল করুন — ক্যামেরা থেকে চালু করুন</span>
+    <span class="i-ico" aria-hidden="true">📱</span>
+    <span class="i-txt"><b>মোবাইল ডক্টর</b>অ্যাপ হিসেবে ইনস্টল করুন — দ্রুত চালু হবে</span>
     <button class="btn btn-primary btn-sm" id="btn-install" type="button">ইনস্টল</button>
     <button class="btn btn-ghost btn-sm" id="btn-install-close" type="button" aria-label="বন্ধ করুন">✕</button>
   </div>

@@ -1,7 +1,7 @@
 /* মোবাইল ডক্টর — service worker
    Precaches the app shell for offline + fast loads.
    Bump CACHE on every deploy if the app shell changes. */
-const CACHE = 'mobile-doctor-v1';
+const CACHE = 'mobile-doctor-v2';
 
 const SHELL = [
   './index.html',
@@ -16,6 +16,14 @@ const SHELL = [
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
   './assets/favicon.png',
+  './assets/fonts/noto-sans-bengali-bengali-400-normal.woff2',
+  './assets/fonts/noto-sans-bengali-bengali-600-normal.woff2',
+  './assets/fonts/noto-sans-bengali-bengali-700-normal.woff2',
+  './assets/fonts/noto-sans-bengali-bengali-800-normal.woff2',
+  './assets/fonts/noto-sans-bengali-latin-400-normal.woff2',
+  './assets/fonts/noto-sans-bengali-latin-600-normal.woff2',
+  './assets/fonts/noto-sans-bengali-latin-700-normal.woff2',
+  './assets/fonts/noto-sans-bengali-latin-800-normal.woff2',
 ];
 
 self.addEventListener('install', (event) => {
