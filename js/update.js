@@ -92,7 +92,18 @@ function paint() {
   const notes = (latest.notes || '').trim();
   const notesEl = tpl('update-notes');
   if (notesEl) {
-    notesEl.textContent = notes || 'নতুন সংস্করণে উন্নয়ন ও বাগ ফিক্স রয়েছে।';
+    const lines = (notes || 'নতুন সংস্করণে উন্নয়ন ও বাগ ফিক্স রয়েছে।')
+      .split('\n')
+      .map((l) => l.replace(/^\s*[-*•]\s*/, '').trim())
+      .filter(Boolean)
+      .slice(0, 8);
+    notesEl.innerHTML = lines.map((line) => (
+      '<li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0B6E69" '
+      + 'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></li>'
+    )).join('');
+    // text goes in via textContent so release notes can never inject markup
+    notesEl.querySelectorAll('li > span').forEach((span, i) => { span.textContent = lines[i]; });
   }
 
   const native = isNative();
@@ -142,6 +153,7 @@ function showProgress(percent, label) {
 
 /* ── update actions ────────────────────────────────────── */
 async function performPwaUpdate() {
+  if (!latest) { toast('আপডেটের তথ্য পাওয়া যায়নি — ইন্টারনেট চেক করুন'); return; }
   busy = true;
   showProgress(35, 'নতুন সংস্করণ প্রস্তুত হচ্ছে…');
   try {
@@ -175,6 +187,7 @@ async function performPwaUpdate() {
 }
 
 async function performApkUpdate() {
+  if (!latest) { toast('আপডেটের তথ্য পাওয়া যায়নি — ইন্টারনেট চেক করুন'); return; }
   const plugin = nativePlugin('ApkUpdater');
   if (!plugin) {
     window.open(latest.apkUrl || RELEASES_PAGE, '_blank');

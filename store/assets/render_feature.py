@@ -34,8 +34,8 @@ ICON = os.path.join(ROOT, "assets/icon-512.png")
 FONT_DIR = os.path.join(ROOT, "assets/fonts")
 
 TITLE = "মোবাইল ডক্টর"
-SUBTITLE = "আপনার ফোনের স্বাস্থ্য, দাম ও গেম সামর্থ্য"
-TAGLINE = "এক স্ক্যানেই — সম্পূর্ণ অফলাইন"
+SUBTITLE = "ফোন কেনার আগে চেকআপ করুন"
+TAGLINE = "অবস্থা, দাম আর সন্দেহের কারণ"
 
 W, H = 1024, 500
 
@@ -175,16 +175,24 @@ def shaped_text(text: str, weight: str, size: int, fill=(255, 255, 255, 255)) ->
 
 # ───────────────────────── drawing ────────────────────────────
 def background() -> Image.Image:
-    base = Image.new("RGB", (W, H), (10, 15, 28))
+    """Deep teal canvas with the same grid + pulse line as the app's home screen."""
+    base = Image.new("RGB", (W, H), (10, 79, 76))
     d = ImageDraw.Draw(base)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (W, y)], fill=(int(10 + 6 * t), int(15 + 22 * t), int(28 + 30 * t)))
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    g = ImageDraw.Draw(glow)
-    g.ellipse([W - 380, -160, W + 240, 460], fill=(16, 185, 129, 62))
-    g.ellipse([-200, H - 280, 340, H + 220], fill=(34, 211, 238, 42))
-    return Image.alpha_composite(base.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(110)))
+    # faint grid
+    for x in range(0, W, 114):
+        d.line([(x, 0), (x, H)], fill=(15, 96, 92), width=1)
+    for y in range(0, H, 92):
+        d.line([(0, y), (W, y)], fill=(15, 96, 92), width=1)
+    canvas = base.convert("RGBA")
+
+    # pulse line along the lower third
+    pulse = [(0, 380), (170, 380), (186, 366), (204, 380), (224, 380), (236, 394),
+             (254, 324), (276, 418), (294, 380), (354, 380), (374, 362), (396, 380),
+             (1024, 380)]
+    line = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(line).line(pulse, fill=(127, 227, 198, 255), width=4, joint="curve")
+    canvas.alpha_composite(line)
+    return canvas
 
 
 def icon_layer() -> Image.Image:
@@ -196,17 +204,27 @@ def icon_layer() -> Image.Image:
     return icon.resize((250, 250), Image.LANCZOS)
 
 
+def icon_card() -> Image.Image:
+    """The new flat app icon, presented on a soft white card (matches the light UI)."""
+    size = 280
+    card = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle([0, 0, size - 1, size - 1], radius=64, fill=(255, 255, 255, 255))
+    icon = Image.open(ICON).convert("RGBA").resize((208, 208), Image.LANCZOS)
+    card.alpha_composite(icon, ((size - 208) // 2, (size - 208) // 2))
+    return card
+
+
 def main():
     canvas = background()
-    canvas.alpha_composite(icon_layer(), (86, 125))
+    canvas.alpha_composite(icon_card(), (72, 108))
 
-    title = shaped_text(TITLE, "800", 84)
-    sub = shaped_text(SUBTITLE, "400", 35, fill=(190, 235, 245, 255))
-    tag = shaped_text(TAGLINE, "400", 32, fill=(148, 163, 184, 255))
+    title = shaped_text(TITLE, "800", 78)
+    sub = shaped_text(SUBTITLE, "400", 36, fill=(255, 255, 255, 255))
+    tag = shaped_text(TAGLINE, "400", 30, fill=(207, 229, 226, 255))
 
-    canvas.alpha_composite(title, (368, 104))
-    canvas.alpha_composite(sub, (372, 226))
-    canvas.alpha_composite(tag, (372, 288))
+    canvas.alpha_composite(title, (368, 118))
+    canvas.alpha_composite(sub, (372, 232))
+    canvas.alpha_composite(tag, (372, 292))
 
     if (canvas.width, canvas.height) != (W, H):  # Play requires exactly 1024x500
         canvas = canvas.resize((W, H), Image.LANCZOS)

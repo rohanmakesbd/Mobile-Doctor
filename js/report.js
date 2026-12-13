@@ -296,3 +296,85 @@ export function reportText(report) {
   lines.push('এই একটি ব্রাউজার-ভিত্তিক আনুমানিক রিপোর্ট। শারীরিক যাচাই প্রয়োজন।');
   return lines.join('\n');
 }
+
+/* ── Presentation helpers for the new report design ──────── */
+
+/** Short health band used by the score pill: good | mid | bad. */
+export function healthBand(total) {
+  if (total >= 78) return 'good';
+  if (total >= 55) return 'mid';
+  return 'bad';
+}
+
+export function healthBandLabel(total) {
+  return { good: 'ভালো', mid: 'মোটামুটি', bad: 'দুর্বল' }[healthBand(total)];
+}
+
+/** One-line summary shown under the score. */
+export function healthSummary(report) {
+  const band = healthBand(report.health.total);
+  const parts = [];
+  if (band === 'good') parts.push('ফোনটি এখন ভালো অবস্থায় আছে।');
+  else if (band === 'mid') parts.push('চলবে, তবে কেনার আগে ভালো করে দেখে নিন।');
+  else parts.push('দুর্বল দিক বেশি — সাবধানে সিদ্ধান্ত নিন।');
+
+  const bat = report.ctx.battery;
+  if (bat && bat.level <= 30 && !bat.charging) parts.push('চার্জ কম, ব্যাটারি ভালো করে দেখুন।');
+  if (report.risk.score >= 25) parts.push('সন্দেহের কারণগুলো একবার নিজে যাচাই করুন।');
+  return parts.join(' ');
+}
+
+/**
+ * Game setting strength 1–3 for the little bar chart.
+ * Derived from the catalog note (Ultra/Max/High → 3, Medium/HD → 2, Low → 1).
+ */
+export function settingLevel(note) {
+  const n = String(note || '').toLowerCase();
+  if (/max|ultra|সর্বোচ্চ|high|hdr/.test(n)) return 3;
+  if (/medium|hd|মাঝারি|ভালো|মসৃণ/.test(n)) return 2;
+  return 1;
+}
+
+/** Human label for the setting strength (matches the design's copy). */
+export function settingLabel(note) {
+  return { 3: 'হাই সেটিংস', 2: 'মিড সেটিংস', 1: 'লো সেটিংস' }[settingLevel(note)];
+}
+
+/** Map report verification rows to the compact design table rows. */
+export function reportTableRows(report) {
+  const c = report.ctx;
+  const rows = [];
+  const tag = (t) => t; // 'measured' | 'estimated' | 'todo'
+  const bn = (v) => String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+
+  if (c.screen) {
+    rows.push({
+      name: 'স্ক্রিন',
+      value: `${bn(c.screen.width)}×${bn(c.screen.height)}${c.screen.refresh ? `, ${bn(c.screen.refresh)}Hz` : ''}`,
+      tag: tag('measured'),
+    });
+  }
+  rows.push({ name: 'প্রসেসর', value: `${bn(c.cores || 0)} কোর${c.bench && c.bench.median ? `, ${bn(Math.round(c.bench.median))} ms` : ''}`, tag: tag('estimated') });
+  rows.push({ name: 'RAM', value: c.ram ? `প্রায় ${bn(c.ram)} GB` : 'ব্রাউজারে পড়া যায়নি', tag: c.ram ? tag('measured') : tag('todo') });
+  rows.push({ name: 'গ্রাফিক্স', value: c.gpu && c.gpu.available ? shortGpu(c.gpu.renderer) : 'অজানা', tag: tag('estimated') });
+  rows.push({ name: 'ক্যামেরা', value: c.camera && c.camera.count ? `${bn(c.camera.count)}টি` : 'অনুমতি ছাড়া জানা যায়নি', tag: c.camera && c.camera.count ? tag('measured') : tag('todo') });
+  rows.push({ name: 'ব্যাটারি', value: c.battery ? `${bn(c.battery.level)}%${c.battery.charging ? ', চার্জিং' : ''}` : 'এই ব্রাউজারে জানা যায়নি', tag: c.battery ? tag('measured') : tag('todo') });
+  rows.push({ name: 'নেটওয়ার্ক', value: c.network ? String(c.network.effectiveType || '—').toUpperCase() : 'অজানা', tag: c.network ? tag('measured') : tag('todo') });
+  rows.push({ name: 'স্টোরেজ', value: c.storage && c.storage.quotaMB ? `${bn(c.storage.quotaMB)} MB কোটা` : 'সেটিংসে গিয়ে দেখুন', tag: c.storage && c.storage.quotaMB ? tag('measured') : tag('todo') });
+  rows.push({ name: 'IMEI', value: c.imei ? 'দেওয়া হয়েছে — নিজে যাচাই করুন' : 'দেওয়া হয়নি', tag: tag('todo') });
+  return rows;
+}
+
+function shortGpu(renderer) {
+  const r = String(renderer || '').replace(/ANGLE\s*\(/i, '').replace(/\)$/, '').trim();
+  return r.length > 34 ? r.slice(0, 33) + '…' : r;
+}
+
+/** The “check it yourself” prescription list (fixed, private, offline). */
+export const SELF_CHECKS = [
+  ['IMEI বৈধ কি না দেখুন', '*#06# চেপে IMEI দেখুন। SMS-এ KYD লিখে, ফাঁকা দিয়ে IMEI লিখুন, পাঠান 16002 নম্বরে।'],
+  ['ব্যাটারি পরীক্ষা করুন', '৩০ মিনিট ভিডিও চালান। চার্জ খুব দ্রুত কমলে বা ফোন বেশি গরম হলে সাবধান।'],
+  ['পর্দায় দাগ খুঁজুন', 'পুরো সাদা আর পুরো কালো ছবি খুলে কোণাগুলো ভালো করে দেখুন।'],
+  ['ক্যামেরা, স্পিকার আর মাইক', 'ছবি তুলুন, তারপর ভয়েস রেকর্ড করে শুনুন।'],
+  ['চার্জিং পোর্ট আর সিম', 'চার্জার লাগিয়ে হালকা নাড়ুন। সিম ঢুকিয়ে একটা কল করুন।'],
+];
