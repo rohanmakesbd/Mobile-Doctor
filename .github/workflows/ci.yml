@@ -73,7 +73,8 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Verify the APK is signed and has the updater permission
         run: |
@@ -84,3 +85,11 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" | head -4
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
           "$AAPT" dump permissions "$APK" | grep -E "REQUEST_INSTALL_PACKAGES|CAMERA|INTERNET"
+
+      - name: Upload Gradle log on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-log
+          path: /tmp/gradle.log
+          if-no-files-found: ignore
