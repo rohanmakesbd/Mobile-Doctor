@@ -419,6 +419,9 @@ export async function checkForUpdate({ silent = true, force = false } = {}) {
 export function showUpdateBanner() {
   if (!latest) return false;
   if (dismissed(latest.versionName)) return false;
+  // never float the banner over the full update page (that overlap was the old bug)
+  const updateScreen = document.getElementById('screen-update');
+  if (updateScreen && !updateScreen.classList.contains('hidden')) return false;
   const banner = tpl('update-banner');
   if (!banner) return false;
   const txt = tpl('update-banner-text');
@@ -439,6 +442,7 @@ export function hideUpdateBanner() {
 /** Open the full update screen (from the banner or the topbar 🔔 button). */
 export function openUpdateScreen(returnTo = 'screen-home') {
   if (!latest) return false;
+  hideUpdateBanner();
   const ret = tpl('screen-update-return');
   if (ret) ret.value = returnTo;
   paint();

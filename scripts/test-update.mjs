@@ -154,6 +154,7 @@ async function casePwaUpdate() {
   if (window.document.getElementById('update-next-version').textContent !== '1.0.1') {
     fail('next version not rendered');
   }
+  if (!isHidden(window, 'update-banner')) fail('floating banner must not overlap the update page');
   const btn = window.document.getElementById('btn-update-install');
   if (btn.dataset.action !== 'pwa') fail(`browser button action should be pwa, got ${btn.dataset.action}`);
   click(window, 'btn-update-install');
