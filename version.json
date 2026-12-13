@@ -1,8 +1,8 @@
 {
   "$comment": "Single source of truth for the app version. CI stamps versionCode/versionName into the Android build and copies this file (plus the release feed) into the deployed site.",
-  "versionName": "1.0.0",
-  "versionCode": 10000,
-  "publishedAt": "2026-12-13T00:00:00Z",
+  "versionName": "1.0.1",
+  "versionCode": 10001,
+  "publishedAt": "2026-12-13T12:16:16Z",
   "releaseNotes": [
     "ডিভাইস স্ক্যান, স্বাস্থ্য স্কোর, আনুমানিক মূল্য, গেম সামর্থ্য ও জাল/রিফাইন্ড সন্দেহ বিশ্লেষণ",
     "ইন-অ্যাপ আপডেট: নতুন সংস্করণ এলে অ্যাপ খোলার সাথেই আপডেট পেজ, এক ট্যাপে ডাউনলোড ও ইনস্টল",
