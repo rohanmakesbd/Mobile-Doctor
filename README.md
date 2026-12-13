@@ -171,9 +171,9 @@ git commit -am "feat: …" && git push        # main-এ পুশ → Release A
 ## 📁 প্রজেক্ট কাঠামো
 
 ```
-index.html                     — PWA HTML shell (হোম / ফর্ম / স্ক্যান / রিপোর্ট / আপডেট)
+index.html                     — PWA HTML shell (হোম / ফোনের তথ্য / চেকআপ / রিপোর্ট / আপডেট)
 privacy.html                   — প্রাইভেসি পলিসি (Play Store-এর জন্য আবশ্যক)
-css/styles.css                 — ডার্ক গ্লাস থিম + আপডেট স্ক্রিন
+css/styles.css                 — নতুন ডিজাইন সিস্টেম (teal #0B6E69 · warm off-white #F1F5F5 · Bengali-first)
 js/app.js                      — মডেল/স্ক্যান/রিপোর্ট orchestration
 js/detect.js                   — ব্রাউজার ক্যামেরা/CPU/GPU/ব্যাটারি/স্মৃতি/স্টোরেজ/নেটওয়ার্ক detection
 js/report.js                   — আনুমানিক health/price/risk/games engine
@@ -192,12 +192,28 @@ android/keystore/              — সাইডলোড সাইনিং ক�
 assets/                        — app icon ও favicon
 assets/fonts/                  — bundle করা Noto Sans Bengali ফন্ট (বাংলা+ল্যাটিন, offline)
 scripts/check.js               — preflight (assets/manifest/version sync/Android) (CI)
-scripts/test-dom.mjs           — headless DOM end-to-end টেস্ট (CI)
+scripts/test-dom.mjs           — headless DOM end-to-end টেস্ট: সব স্ক্রিন + প্রতিটি বাটন (CI)
 scripts/test-update.mjs        — আপডেট ফ্লো টেস্ট: PWA + APK + পারমিশন (CI)
 scripts/release-version.js     — ভার্সন bump/set ও Gradle স্ট্যাম্পিং
 store/                         — Play Store কপি, গ্রাফিক্স, রেন্ডার স্ক্রিপ্ট
 .github/workflows/              — ci.yml · deploy.yml · release-apk.yml
 ```
+
+## 🎨 ডিজাইন
+
+নতুন ডিজাইনটি একটি standalone HTML ডিজাইন ফাইল থেকে ইমপ্লিমেন্ট করা হয়েছে — একই রঙ, টাইপোগ্রাফি ও
+স্ক্রিন প্রবাহ:
+
+| টোকেন | মান |
+|---|---|
+| প্রাইমারি teal | `#0B6E69` (`#0A4F4C` গাঢ়, `#DCEFEC` হালকা) |
+| ব্যাকগ্রাউন্ড | `#F1F5F5` · সারফেস `#FFFFFF` · টেক্সট `#14262F` / `#4A5E66` |
+| অ্যাকসেন্ট | mint pulse `#7FE3C6` · focus `#B77900` |
+| ফন্ট | bundled Noto Sans Bengali (Anek Bangla ফলব্যাক) |
+
+স্ক্রিন: **হোম** (হাতের ফোনের স্ন্যাপশট + CTA) → **ফোনের তথ্য** (সেগমেন্টেড অপশন বাটন, IMEI/নোট, ক্যামেরা সুইচ)
+→ **চেকআপ চলছে** (৮ ধাপের লাইভ প্রগ্রেস, ডার্ক teal) → **রিপোর্ট** (স্কোর, দাম, সন্দেহ, পরীক্ষার টেবিল,
+নিজে-দেখুন চেকলিস্ট, গেম) → **আপডেট**।
 
 ## 🔒 গোপনীয়তা ও প্রাইভাসি
 

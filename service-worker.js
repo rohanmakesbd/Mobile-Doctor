@@ -3,7 +3,7 @@
    Updates: the new service worker only activates after an explicit
    SKIP_WAITING message (from the in-app update banner).
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'mobile-doctor-v4';
+const CACHE = 'mobile-doctor-v5';
 
 const SHELL = [
   './index.html',

@@ -154,6 +154,11 @@ async function casePwaUpdate() {
   if (window.document.getElementById('update-next-version').textContent !== '1.0.1') {
     fail('next version not rendered');
   }
+  const notes = window.document.querySelectorAll('#update-notes li');
+  if (notes.length !== 2) fail(`release notes should render as 2 list items, got ${notes.length}`);
+  if (!/আপডেট স্ক্রিন/.test(notes[0].textContent)) fail('release note text missing');
+  if (window.document.getElementById('update-date').textContent === '') fail('update date not rendered');
+  if (window.document.getElementById('update-size').textContent === '') fail('APK size not rendered');
   if (!isHidden(window, 'update-banner')) fail('floating banner must not overlap the update page');
   const btn = window.document.getElementById('btn-update-install');
   if (btn.dataset.action !== 'pwa') fail(`browser button action should be pwa, got ${btn.dataset.action}`);
@@ -174,6 +179,12 @@ async function caseApkUpdate() {
   const btn = window.document.getElementById('btn-update-install');
   if (btn.dataset.action !== 'apk') fail(`APK button action should be apk, got ${btn.dataset.action}`);
   if (!window.document.body.classList.contains('is-native')) fail('body.is-native not set on APK');
+
+  // every control on the update screen must be wired: the install button and the
+  // “পরে করব” / “ডাউনলোড বাতিল” / close buttons must all exist and do something.
+  for (const id of ['btn-update-install', 'btn-update-later', 'btn-update-cancel', 'btn-update-back']) {
+    if (!window.document.getElementById(id)) fail(`update screen is missing ${id}`);
+  }
 
   click(window, 'btn-update-install');
   await sleep(1600);
@@ -218,8 +229,24 @@ async function caseApkUpToDate() {
   console.log('  ✓ APK + up to date → no update screen');
 }
 
+async function caseDismissAndBack() {
+  const { window, errors } = await boot({
+    latest: { versionName: '1.0.1' },
+    bundled: { versionCode: 10000, versionName: '1.0.0', apkUrl: null },
+    native: false,
+  });
+  if (isHidden(window, 'screen-update')) fail('update screen did not open on launch');
+  click(window, 'btn-update-later');
+  await sleep(120);
+  if (!isHidden(window, 'screen-update')) fail('“পরে করব” did not close the update screen');
+  if (isHidden(window, 'screen-home')) fail('“পরে করব” did not return to the home screen');
+  if (!isHidden(window, 'update-banner')) fail('dismissing should not leave the banner up');
+  if (errors.length) fail(`errors: ${errors[0]}`);
+  console.log('  ✓ dismiss button closes the update screen and returns home');
+}
+
 console.log('\nUpdate-flow test');
-for (const c of [caseNoUpdate, casePwaUpdate, caseApkUpdate, casePermission, caseApkUpToDate]) {
+for (const c of [caseNoUpdate, casePwaUpdate, caseApkUpdate, casePermission, caseApkUpToDate, caseDismissAndBack]) {
   try { await c(); } catch (e) { fail(`${c.name}: ${e.message}`); }
 }
 console.log('\nUPDATE TEST PASSED ✓');

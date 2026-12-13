@@ -3,35 +3,42 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0f1c" />
+  <meta name="theme-color" content="#0B6E69" />
   <meta name="robots" content="index, follow" />
   <title>প্রাইভেসি পলিসি — মোবাইল ডক্টর</title>
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
   <link rel="stylesheet" href="./css/styles.css" />
   <style>
-    .legal { max-width: 720px; margin: 0 auto; padding: 18px 4px 40px; }
-    .legal h1 { font-size: 1.6rem; margin: 10px 0 4px; }
-    .legal h2 { font-size: 1.12rem; margin: 26px 0 8px; color: var(--accent-3); }
-    .legal p, .legal li { line-height: 1.85; color: var(--text-dim); font-size: 0.96rem; }
-    .legal ul { padding-inline-start: 20px; }
-    .legal .en { margin-top: 34px; border-top: 1px solid var(--border); padding-top: 22px; }
+    .legal-page { padding: 8px 20px 40px; }
+    .legal-head { display: flex; align-items: center; gap: 10px; padding: 16px 12px 4px 16px; }
+    .legal-head .brand { flex-grow: 1; }
+    .legal h1 { font-size: 26px; margin: 10px 0 4px; font-weight: 800; }
+    .legal h2 { font-size: 18px; margin: 26px 0 8px; color: var(--teal-deep); }
+    .legal p, .legal li { line-height: 1.8; color: var(--muted); font-size: 16px; }
+    .legal ul { padding-inline-start: 20px; margin: 8px 0; }
+    .legal li { margin-bottom: 6px; }
+    .legal .en { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 22px; }
     .legal .en p, .legal .en li { direction: ltr; text-align: left; }
-    .legal .meta { font-size: 0.86rem; color: var(--text-muted); }
-    .back { display: inline-block; margin-bottom: 8px; color: var(--accent-3); text-decoration: none; font-weight: 700; }
+    .legal .meta { font-size: 14px; color: var(--muted); }
+    .legal a { color: var(--teal); }
+    .back { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 8px; color: var(--teal); text-decoration: none; font-weight: 700; font-size: 15px; }
+    .legal-sign { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <a class="logo" href="./">
-        <span class="logo-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-5H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h5V4a1 1 0 0 1 1-1z"/></svg>
-        </span>
-        <span class="logo-name">মোবাইল ডক্টর<small>Mobile Doctor</small></span>
+    <header class="legal-head">
+      <a class="brand" href="./" aria-label="মোবাইল ডক্টর — হোম">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#0B6E69" />
+          <rect x="12" y="7" width="16" height="26" rx="4" fill="#FFFFFF" />
+          <path d="M14 21h3.2l1.8-5 2.8 9 1.7-4H26" fill="none" stroke="#0B6E69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name">মোবাইল ডক্টর</span>
       </a>
     </header>
 
-    <main>
+    <main class="legal-page">
       <article class="legal">
         <a class="back" href="./">← অ্যাপে ফিরে যান</a>
         <h1>প্রাইভেসি পলিসি</h1>
@@ -105,8 +112,7 @@
     </main>
 
     <footer class="footer">
-      <p><strong>মোবাইল ডক্টর</strong> — Mobile Doctor</p>
-      <p>MIT লাইসেন্স · কোনো ডেটা সার্ভারে যায় না</p>
+      <p class="footer-note">মোবাইল ডক্টর — Mobile Doctor · MIT লাইসেন্স · কোনো ডেটা সার্ভারে যায় না</p>
     </footer>
   </div>
 </body>
