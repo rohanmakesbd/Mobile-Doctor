@@ -27,6 +27,7 @@
       </a>
       <div class="topbar-actions">
         <button class="btn btn-ghost btn-sm" id="btn-top-install" type="button">⬇ ইনস্টল</button>
+        <button class="btn btn-ghost btn-sm" id="btn-top-update" type="button">🔔 আপডেট</button>
       </div>
     </header>
 
@@ -164,6 +165,15 @@
     <span class="i-txt"><b>মোবাইল ডক্টর</b>অ্যাপ হিসেবে ইনস্টল করুন — দ্রুত চালু হবে</span>
     <button class="btn btn-primary btn-sm" id="btn-install" type="button">ইনস্টল</button>
     <button class="btn btn-ghost btn-sm" id="btn-install-close" type="button" aria-label="বন্ধ করুন">✕</button>
+  </div>
+
+
+  <!-- In-app update banner -->
+  <div class="update-banner hidden" id="update-banner" role="alert" aria-live="polite">
+    <span class="u-ico" aria-hidden="true">🔄</span>
+    <span class="u-txt"><b>অ্যাপ আপডেট আছে</b><span id="update-banner-text">অ্যাপের নতুন সংস্করণ এসেছে — এখনই আপডেট করুন</span></span>
+    <button class="btn btn-primary btn-sm" id="update-banner-btn" type="button">আপডেট করুন</button>
+    <button class="btn btn-ghost btn-sm" id="update-banner-dismiss" type="button" aria-label="বন্ধ করুন">✕</button>
   </div>
 
   <script type="module" src="./js/app.js"></script>

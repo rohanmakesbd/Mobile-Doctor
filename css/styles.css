@@ -438,3 +438,23 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .report-grid { grid-template-columns: 1fr; }
   .hidden { display: none !important; }
 }
+
+/* ---------- update banner ---------- */
+.update-banner {
+  position: fixed; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 47;
+  display: flex; align-items: center; gap: 11px;
+  background: rgba(18, 30, 46, 0.96); border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 18px; padding: 13px 15px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.55), 0 0 0 1px rgba(34,211,238,0.12);
+  backdrop-filter: blur(12px);
+  animation: bannerIn 0.45s cubic-bezier(0.22,1,0.36,1) both;
+}
+.update-banner .u-ico { font-size: 1.35rem; flex-shrink: 0; animation: spin 6s linear infinite; }
+.update-banner .u-txt { flex: 1; min-width: 0; font-size: 0.82rem; line-height: 1.55; }
+.update-banner .u-txt b { display: block; font-size: 0.86rem; color: #a5f3fc; }
+.update-banner .btn { flex-shrink: 0; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* when both banners show, nudge the update banner up */
+body:has(.install-banner:not(.hidden)) .update-banner { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px); }

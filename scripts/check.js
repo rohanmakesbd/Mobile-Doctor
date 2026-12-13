@@ -66,9 +66,17 @@ try {
   }
 } catch (e) { bad(`service worker: ${e.message}`); }
 
+/* ── version.json ── */
+console.log('\n[ version.json ]');
+try {
+  const v = JSON.parse(read('version.json'));
+  ok('version.json is valid JSON');
+  if (!v.version) bad('version.json.version missing');
+} catch (e) { bad(`version.json: ${e.message}`); }
+
 /* ── JS modules ── */
 console.log('\n[ JS modules ]');
-for (const f of ['js/app.js', 'js/detect.js', 'js/data.js', 'js/report.js']) {
+for (const f of ['js/app.js', 'js/detect.js', 'js/data.js', 'js/report.js', 'js/update.js']) {
   if (exists(f)) ok(f);
   else bad(`missing JS module: ${f}`);
 }

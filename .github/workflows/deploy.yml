@@ -26,11 +26,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Stamp app version (version.json)
+        run: |
+          set -e
+          SHORT="$(git rev-parse --short HEAD)"
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BUILD="$(date -u +%Y%m%d%H%M%S)"
+          VER="$SHORT-$BUILD"
+          printf '{"version":"%s","publishedAt":"%s","repoUrl":"https://github.com/rohanmakesbd/Mobile-Doctor","apkUrl":"https://github.com/rohanmakesbd/Mobile-Doctor/actions/workflows/build-apk.yml"}\n' "$VER" "$TS" > version.json
+          cat version.json
+
       - name: Assemble static site
         run: |
           set -e
           mkdir -p _site
-          cp -r index.html manifest.webmanifest service-worker.js favicon.svg css js assets _site/
+          cp -r index.html manifest.webmanifest service-worker.js favicon.svg css js assets version.json _site/
           ls -R _site
 
       - name: Setup Pages
