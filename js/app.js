@@ -475,13 +475,25 @@ function boot() {
     btn.disabled = true; btn.textContent = 'ক্যামেরা পারমিশন চাপছি…';
     const info = await Detect.getCameraWithLabels();
     if (info && info.count) {
-      ctxCamera = info;
+      ctxCamera = { supported: true, count: info.count, labels: info.labels || [] };
       let msg = `ক্যামেরা লেবেল পাওয়া গেল (${info.count}টি)`;
       btn.textContent = '✅ ' + msg;
       toast(msg);
     } else {
-      btn.textContent = '⚠️ পারমিশন দেওয়া হয়নি — লেবেল ছাড়া চলবে';
-      toast('পারমিশন দেওয়া হয়নি — লেবেল ছাড়া চলবে');
+      const reason = info && info.reason;
+      let msg, btnText;
+      if (reason === 'denied') {
+        msg = 'ক্যামেরা অনুমতি দেওয়া হয়নি — ব্রাউজার সেটিংস থেকে অনুমতি দিন';
+        btnText = '⚠️ অনুমতি দেওয়া হয়নি — লেবেল ছাড়া চলবে';
+      } else if (reason === 'nodevice') {
+        msg = 'কোনো ক্যামেরা পাওয়া যায়নি';
+        btnText = '⚠️ কোনো ক্যামেরা পাওয়া যায়নি';
+      } else {
+        msg = 'ক্যামেরা অনুমতি নেওয়া যায়নি — লেবেল ছাড়া চলবে';
+        btnText = '⚠️ অনুমতি দেওয়া হয়নি — লেবেল ছাড়া চলবে';
+      }
+      btn.textContent = btnText;
+      toast(msg);
     }
     setTimeout(() => { btn.disabled = false; }, 3000);
   });

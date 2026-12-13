@@ -29,10 +29,9 @@ jobs:
       - name: Stamp app version (version.json)
         run: |
           set -e
-          SHORT="$(git rev-parse --short HEAD)"
+          # Content changes → new SHA → new version → banner (no timestamps)
+          VER="$(git rev-parse --short HEAD)"
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          BUILD="$(date -u +%Y%m%d%H%M%S)"
-          VER="$SHORT-$BUILD"
           printf '{"version":"%s","publishedAt":"%s","repoUrl":"https://github.com/rohanmakesbd/Mobile-Doctor","apkUrl":"https://github.com/rohanmakesbd/Mobile-Doctor/actions/workflows/build-apk.yml"}\n' "$VER" "$TS" > version.json
           cat version.json
 

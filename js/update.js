@@ -81,12 +81,23 @@ async function performUpdate(action, url) {
   window.location.reload();
 }
 
+async function readBundledVersion() {
+  // The APK bundles its own version.json — it is the exact build the user installed.
+  try {
+    const res = await fetch('./version.json', { cache: 'no-store' });
+    if (res.ok) {
+      const built = await res.json();
+      return built && built.version ? built.version : null;
+    }
+  } catch (e) { /* offline / not bundled */ }
+  return null;
+}
+
 export async function checkForUpdate(opts = {}) {
   const { silent = false, onChange = null } = opts;
   try {
-    // the APK bundles its own version.json — poll the deployed one instead
-    const base = isNative() ? APP_ROOT : './';
-    const res = await fetch(base + 'version.json', { cache: 'no-store' });
+    // always poll the deployed version (absolute URL — the APK is bundled, not served)
+    const res = await fetch(APP_ROOT + 'version.json', { cache: 'no-store' });
     if (!res.ok) {
       if (!silent && onChange) onChange(null, false);
       return;
@@ -94,8 +105,21 @@ export async function checkForUpdate(opts = {}) {
     const latest = await res.json();
     if (!latest || !latest.version) return;
 
+    if (isNative()) {
+      // APK: compare against the build this app was installed with
+      const baseline = await readBundledVersion();
+      if (baseline) {
+        if (latest.version !== baseline && latest.version !== sessionStorage.getItem(DISMISSED_KEY)) {
+          showUpdateBanner(latest);
+          if (onChange) onChange(latest, true);
+        }
+        return;
+      }
+    }
+
+    // PWA (browser / Add to Home Screen): localStorage-based fallback
     const stored = localStorage.getItem(LAST_KNOWN_KEY);
-    if (stored && latest.version !== stored) {
+    if (stored && latest.version !== stored && latest.version !== sessionStorage.getItem(DISMISSED_KEY)) {
       showUpdateBanner(latest);
       if (onChange) onChange(latest, true);
       return;

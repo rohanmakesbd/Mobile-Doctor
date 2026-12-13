@@ -146,12 +146,17 @@ export async function getCameraInfo(withLabels = false) {
 
 export async function getCameraWithLabels() {
   try {
-    if (!navigator.mediaDevices) return null;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return { supported: false, count: 0, labels: [], reason: 'unsupported' };
+    }
     const stream = await navigator.mediaDevices.getUserMedia({ video: true });
     stream.getTracks().forEach((t) => t.stop());
-    return getCameraInfo(true);
+    const info = await getCameraInfo(true);
+    return { supported: true, count: info ? info.count : 1, labels: info ? info.labels : [], reason: 'ok' };
   } catch (e) {
-    return null;
+    if (e && e.name === 'NotAllowedError') return { supported: false, count: 0, labels: [], reason: 'denied' };
+    if (e && (e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError')) return { supported: false, count: 0, labels: [], reason: 'nodevice' };
+    return { supported: false, count: 0, labels: [], reason: 'error', message: e && e.message ? e.message : '' };
   }
 }
 
