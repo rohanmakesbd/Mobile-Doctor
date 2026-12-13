@@ -543,3 +543,23 @@ body.is-native #install-banner { display: none !important; }
   .version-swap .vnum { font-size: 1.05rem; }
   .version-swap { gap: 8px; }
 }
+
+/* ---------- update help (install troubleshooting) ---------- */
+.update-help {
+  width: 100%; margin-top: 14px;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: right;
+}
+.update-help summary {
+  cursor: pointer; list-style: none; padding: 12px 14px;
+  font-size: 0.86rem; font-weight: 700; color: var(--text-dim);
+}
+.update-help summary::-webkit-details-marker { display: none; }
+.update-help summary::before { content: "▸ "; color: var(--accent); }
+.update-help[open] summary::before { content: "▾ "; }
+.update-help[open] summary { border-bottom: 1px solid var(--border); }
+.update-help-body { padding: 12px 14px 14px; display: grid; gap: 8px; }
+.update-help-body p { margin: 0; font-size: 0.86rem; line-height: 1.75; color: var(--text-dim); }
+.update-help-body ol { margin: 0; padding-inline-start: 20px; font-size: 0.86rem; line-height: 1.9; color: var(--text-dim); }
+.update-help-body .muted { color: var(--text-muted); font-size: 0.8rem; }
