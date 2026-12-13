@@ -243,6 +243,7 @@ function pollProgress(plugin) {
         clearInterval(pollTimer); pollTimer = null;
         showProgress(0, '');
         busy = false;
+        openInstallHelp();
         const btn = tpl('btn-update-install');
         if (btn) { btn.disabled = false; btn.textContent = '⬇ আবার চেষ্টা করুন'; }
         toast('ডাউনলোড ব্যর্থ — আবার চেষ্টা করুন');
@@ -273,8 +274,17 @@ async function launchInstaller(plugin) {
     busy = false;
     const btn = tpl('btn-update-install');
     if (btn) { btn.disabled = false; btn.textContent = '⬇ আবার চেষ্টা করুন'; }
+    openInstallHelp();
     toast('ইনস্টলার খোলা যায়নি');
   }
+}
+
+/** Reveal the one-time "App not installed → uninstall the old debug APK" guidance. */
+function openInstallHelp() {
+  const help = document.getElementById('update-help');
+  if (!help) return;
+  help.open = true;
+  help.scrollIntoView({ block: 'center' });
 }
 
 function isOfficialAsset(url) {
