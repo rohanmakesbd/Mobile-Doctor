@@ -3,7 +3,7 @@
    Updates: the new service worker only activates after an explicit
    SKIP_WAITING message (from the in-app update banner).
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'mobile-doctor-v4';
+const CACHE = 'mobile-doctor-v5';
 
 const SHELL = [
   './index.html',
@@ -21,14 +21,7 @@ const SHELL = [
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
   './assets/favicon.png',
-  './assets/fonts/noto-sans-bengali-bengali-400-normal.woff2',
-  './assets/fonts/noto-sans-bengali-bengali-600-normal.woff2',
-  './assets/fonts/noto-sans-bengali-bengali-700-normal.woff2',
-  './assets/fonts/noto-sans-bengali-bengali-800-normal.woff2',
-  './assets/fonts/noto-sans-bengali-latin-400-normal.woff2',
-  './assets/fonts/noto-sans-bengali-latin-600-normal.woff2',
-  './assets/fonts/noto-sans-bengali-latin-700-normal.woff2',
-  './assets/fonts/noto-sans-bengali-latin-800-normal.woff2',
+  './assets/fonts/anek-bangla-var.woff2',
 ];
 
 self.addEventListener('install', (event) => {

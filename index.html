@@ -3,199 +3,242 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="মোবাইল ডক্টর — আপনার মোবাইল/আইফোন/পিসির স্বাস্থ্য, মডেল, RAM, ক্যামেরা, বয়স, দাম, পারফরম্যান্স ও গেম সামর্থ্য — সব একসাথে যাচাই করুন।" />
-  <meta name="theme-color" content="#0a0f1c" />
+  <meta name="description" content="মোবাইল ডক্টর — কেনা-বেচার আগে ফোনের চেকআপ। কয়েক সেকেন্ডে জানুন অবস্থা, আনুমানিক দাম আর সন্দেহের কারণ।" />
+  <meta name="theme-color" content="#0A4F4C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="মোবাইল ডক্টর" />
   <title>মোবাইল ডক্টর | Mobile Doctor</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preload" href="./assets/fonts/anek-bangla-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
-<body>
+<body data-screen="home">
   <div class="app">
 
     <header class="topbar">
-      <a class="logo" href="#" id="logo-home">
+      <a class="logo" href="#" id="logo-home" aria-label="মোবাইল ডক্টর, হোম">
         <span class="logo-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-5H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h5V4a1 1 0 0 1 1-1z"/></svg>
+          <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0B6E69"/><rect x="12" y="7" width="16" height="26" rx="4" fill="#fff"/><path d="M14 21h3.2l1.8-5 2.8 9 1.7-4H26" fill="none" stroke="#0B6E69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         <span class="logo-name">মোবাইল ডক্টর<small>Mobile Doctor</small></span>
       </a>
       <div class="topbar-actions">
-        <button class="btn btn-ghost btn-sm" id="btn-top-install" type="button">⬇ ইনস্টল</button>
-        <button class="btn btn-ghost btn-sm hidden" id="btn-top-update" type="button">🔔 আপডেট</button>
+        <button class="pill-btn" id="btn-top-install" type="button">ইনস্টল</button>
+        <button class="icon-btn hidden" id="btn-top-update" type="button" aria-label="নতুন সংস্করণ আছে কি না দেখুন">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg>
+        </button>
+        <a class="icon-btn" id="btn-about" href="./privacy.html" aria-label="অ্যাপ সম্পর্কে ও প্রাইভেসি">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        </a>
       </div>
     </header>
 
     <main>
       <!-- ═══ HOME ═══ -->
       <section id="screen-home" class="screen">
-        <div class="hero">
-          <span class="hero-badge">🩺 ডিভাইস ডাক্তার</span>
-          <h1 class="hero-title">আপনার মোবাইল,<br /><span class="accent-word">স্বাস্থ্য</span> যাচাই করুন</h1>
-          <p class="hero-sub">মডেল, RAM, ক্যামেরা, বয়স, দাম, পারফরম্যান্স ও গেম সামর্থ্য — এক ক্লিকে, ব্রাউজারেই।</p>
-          <a href="#screen-form" id="btn-hero-start" class="btn btn-primary btn-lg">🩺 এখনই স্ক্যান করুন</a>
-          <p class="hero-trust">✓ কোনো ডেটা সার্ভারে যায় না · ✓ অফলাইন-প্রস্তুত · ✓ মোবাইল/iPhone/পিসি</p>
-        </div>
+        <div class="home-body">
+          <div>
+            <h1 class="home-title">কেনা-বেচার আগে<br />ফোনের চেকআপ করুন</h1>
+            <p class="home-sub">কয়েক সেকেন্ডে জানুন অবস্থা, আনুমানিক দাম আর সন্দেহের কারণ।</p>
+          </div>
 
-        <div class="steps-grid">
-          <div class="step-item"><span class="step-n">১</span><div><b>তথ্য দিন</b><p>মডেল ও অবস্থা</p></div></div>
-          <div class="step-item"><span class="step-n">২</span><div><b>স্ক্যান করুন</b><p>ব্রাউজারেই পরীক্ষা</p></div></div>
-          <div class="step-item"><span class="step-n">৩</span><div><b>রিপোর্ট পান</b><p>স্বাস্থ্য/দাম/গেম</p></div></div>
+          <section class="monitor" aria-label="আপনার হাতের ফোন">
+            <h2>আপনার হাতের ফোন</h2>
+            <svg class="pulse" viewBox="0 0 310 92" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 23h310M0 46h310M0 69h310M62 0v92M124 0v92M186 0v92M248 0v92" stroke="#fff" stroke-opacity="0.09" fill="none"/>
+              <path class="trace" d="M0 54H56l9-7 9 7h14l8 9 11-45 12 58 9-22h26l11-10 11 10h52l7 7 8-31 9 40 7-16h51" fill="none" stroke="#7FE3C6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <dl>
+              <div><dt>সিস্টেম</dt><dd id="home-os">—</dd></div>
+              <div><dt>স্ক্রিন</dt><dd id="home-screen">—</dd></div>
+              <div><dt>ক্যামেরা</dt><dd id="home-cam">—</dd></div>
+            </dl>
+          </section>
+
+          <ul class="steps-grid">
+            <li class="step-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#0B6E69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span>স্ক্রিন, প্রসেসর, RAM আর ক্যামেরা পরীক্ষা</span>
+            </li>
+            <li class="step-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#0B6E69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span>ব্যবহৃত ফোনের দাম ও ঝুঁকির হিসাব</span>
+            </li>
+            <li class="step-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#0B6E69" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>
+              <span>ব্যাটারি ও IMEI নিজে যাচাই করার তালিকা</span>
+            </li>
+          </ul>
+
+          <div class="home-cta">
+            <a href="#screen-form" id="btn-hero-start" class="btn btn-primary btn-lg">চেকআপ শুরু করুন</a>
+            <div class="privacy-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <span>আপনার দেওয়া তথ্য ফোনের বাইরে যায় না</span>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- ═══ FORM ═══ -->
       <section id="screen-form" class="screen hidden">
-        <div class="section-head">
-          <h2>আপনার ডিভাইসের তথ্য</h2>
-          <p>কিছুই বাধ্যতামূলক নয় — জানলে রিপোর্ট বেশি সঠিক হবে</p>
-        </div>
+        <header class="sub-head">
+          <button type="button" class="icon-btn" id="btn-form-back" aria-label="ফিরে যান">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h1>ফোনের তথ্য</h1>
+        </header>
 
-        <form id="form-card" class="card form-card" autocomplete="off" novalidate>
+        <form id="form-card" class="form-body" autocomplete="off" novalidate>
+          <p class="form-lead">না জানলে “জানি না” রাখুন। যত জানাবেন, হিসাব তত ভালো হবে।</p>
+
           <div class="field">
-            <label for="select-model">📱 মডেল</label>
-            <select id="select-model"></select>
-            <div class="field-hint">জানি না — “অন্যান্য/অজানা” সিলেক্ট করুন</div>
+            <label for="select-model">মডেল</label>
+            <select id="select-model" class="control"></select>
           </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="input-year">📅 কখন কিনেছেন</label>
-              <input type="number" id="input-year" min="2000" max="2100" placeholder="যেমন: 2023" inputmode="numeric" />
-            </div>
-            <div class="field">
-              <label for="select-condition">অবস্থা</label>
-              <select id="select-condition">
-                <option value="new">নতুন</option>
-                <option value="like-new" selected>প্রায় নতুন</option>
-                <option value="good">ভাল</option>
-                <option value="fair">মাঝারি/সামান্য চিটি</option>
-                <option value="damaged">ক্ষতিগ্রস্ত</option>
-              </select>
-            </div>
+          <div class="field" role="group" aria-labelledby="lbl-year">
+            <div class="field-label" id="lbl-year">কবে কিনেছেন</div>
+            <div class="chips year" id="chips-year"></div>
+            <input type="number" id="input-year" class="control small hidden" min="2000" max="2100" placeholder="কোন সালে? যেমন ২০২০" inputmode="numeric" aria-label="কেনার সাল" />
           </div>
 
-          <details class="advanced">
-            <summary>আরও কোনো তথ্য? — রিফাইন্ড, অংশ বদলে দেওয়া, ওয়ার্নটি</summary>
-            <div class="advanced-body">
-              <div class="field-row">
-                <div class="field">
-                  <label for="select-refurbished">রিফাইন্ড/রিস্টর করা?</label>
-                  <select id="select-refurbished">
-                    <option value="no">না</option>
-                    <option value="yes">হ্যাঁ</option>
-                    <option value="unknown" selected>জানি না</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="select-replaced">কোনো অংশ বদলে দেয়া?</label>
-                  <select id="select-replaced">
-                    <option value="no">না</option>
-                    <option value="yes">হ্যাঁ (পর্দা/ক্যামেরা/ব্যাটারি)</option>
-                    <option value="unknown" selected>জানি না</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label for="select-warranty">ওয়ার্নটি/রিপোর্ট — মামলা আছে?</label>
-                <select id="select-warranty">
-                  <option value="yes">আছে</option>
-                  <option value="no">নেই</option>
-                  <option value="unknown" selected>জানি না</option>
-                </select>
-              </div>
+          <div class="field" role="group" aria-labelledby="lbl-cond">
+            <div class="field-label" id="lbl-cond">বাইরের অবস্থা</div>
+            <div class="chips c3" id="chips-condition"></div>
+            <select id="select-condition" class="sr-only" tabindex="-1" aria-hidden="true">
+              <option value="new">নতুন</option>
+              <option value="like-new" selected>প্রায় নতুন</option>
+              <option value="good">ভালো</option>
+              <option value="fair">মোটামুটি</option>
+              <option value="damaged">ক্ষতিগ্রস্ত</option>
+            </select>
+          </div>
+
+          <div class="field" role="group" aria-labelledby="lbl-part">
+            <div class="field-label" id="lbl-part">পর্দা, ক্যামেরা বা ব্যাটারি বদলানো?</div>
+            <div class="chips c3" id="chips-replaced"></div>
+            <select id="select-replaced" class="sr-only" tabindex="-1" aria-hidden="true">
+              <option value="no">না</option>
+              <option value="yes">হ্যাঁ</option>
+              <option value="unknown" selected>জানি না</option>
+            </select>
+          </div>
+
+          <div class="field" role="group" aria-labelledby="lbl-refurb">
+            <div class="field-label" id="lbl-refurb">রিফারবিশড ফোন?</div>
+            <div class="chips c3" id="chips-refurbished"></div>
+            <select id="select-refurbished" class="sr-only" tabindex="-1" aria-hidden="true">
+              <option value="no">না</option>
+              <option value="yes">হ্যাঁ</option>
+              <option value="unknown" selected>জানি না</option>
+            </select>
+          </div>
+
+          <div class="field" role="group" aria-labelledby="lbl-warr">
+            <div class="field-label" id="lbl-warr">ওয়ারেন্টি আছে?</div>
+            <div class="chips c3" id="chips-warranty"></div>
+            <select id="select-warranty" class="sr-only" tabindex="-1" aria-hidden="true">
+              <option value="yes">আছে</option>
+              <option value="no">নেই</option>
+              <option value="unknown" selected>জানি না</option>
+            </select>
+          </div>
+
+          <details class="more">
+            <summary>
+              <span>IMEI বা নিজের নোট যোগ করুন</span>
+              <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </summary>
+            <div class="more-body">
+              <label for="input-imei">IMEI (রিপোর্টে দেখাবে)</label>
+              <input type="text" id="input-imei" class="control small" inputmode="numeric" maxlength="17" placeholder="*#06# চেপে পাবেন" autocomplete="off" />
+              <label for="input-note">নোট</label>
+              <textarea id="input-note" class="control" rows="2" placeholder="যেমন: দোকান থেকে দেখা ফোন"></textarea>
             </div>
           </details>
 
-          <div class="notice" role="note">
-            <span class="warn-icon" aria-hidden="true">🔒</span>
-            <span>কোনো IMEI/সিরিয়াল/তথ্য কোনো সার্ভারে যায় না — রিপোর্ট ব্রাউজারেই থাকে।</span>
+          <div class="switch-row">
+            <div>
+              <div class="switch-title" id="camlabel">ক্যামেরা গুনতে অনুমতি</div>
+              <div class="field-sub" id="cam-status">ঐচ্ছিক। কোনো ছবি সংরক্ষণ হয় না।</div>
+            </div>
+            <button type="button" class="switch-btn" id="btn-camera-permission" aria-labelledby="camlabel" aria-pressed="false">
+              <span class="switch-track"><span class="switch-knob"></span></span>
+            </button>
           </div>
 
-          <div class="field">
-            <label for="input-imei">IMEI / সিরিয়াল — ঐচ্ছিক</label>
-            <input type="text" id="input-imei" placeholder="শুধু আপনার নিজের ব্যক্তিগত তথ্য" maxlength="60" autocomplete="off" />
-            <div class="field-hint">শুধু রেকর্ডের জন্য — অ্যাপ IMEI যাচাই করতে পারে না</div>
-          </div>
-
-          <div class="field">
-            <label for="input-note">কোনো নোট? — ঐচ্ছিক</label>
-            <textarea id="input-note" rows="2" placeholder="যেমন: নিজস্ব মেরামত, দোকান থেকে আনা ফোন…"></textarea>
-          </div>
-
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-camera-permission" style="margin-bottom:14px">📷 ক্যামেরা পারমিশন দিন (ঐচ্ছিক)</button>
-
-          <div class="form-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-form-back">← ফিরে</button>
-            <button type="button" class="btn btn-primary" id="btn-scan-start">🩺 এখনই স্ক্যান করুন</button>
+          <div class="form-cta">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-scan-start">চেকআপ করুন</button>
+            <div class="form-foot">সব তথ্য এই ফোনেই থাকে</div>
           </div>
         </form>
       </section>
 
       <!-- ═══ SCAN ═══ -->
       <section id="screen-scan" class="screen hidden">
-        <div class="scan-wrap">
-          <h2 class="scan-title">ডিভাইস স্ক্যান চলছে…</h2>
-          <p class="scan-sub">ব্রাউজারে সব যাচাই হচ্ছে — কিছু মুহূর্ত</p>
-          <div class="scan-track" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="scan-progress">
+        <h1 id="scan-heading">চেকআপ চলছে</h1>
+        <p class="scan-sub">স্ক্রিন অন রাখুন। কয়েক সেকেন্ড লাগবে।</p>
+        <svg class="scan-pulse" viewBox="0 0 342 104" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 26h342M0 52h342M0 78h342M57 0v104M114 0v104M171 0v104M228 0v104M285 0v104" stroke="#fff" stroke-opacity="0.09" fill="none"/>
+          <path class="run" pathLength="1000" d="M0 60H64l10-8 10 8h16l9 10 12-50 13 64 10-24h30l12-11 12 11h58l8 8 9-35 10 45 8-18h61" fill="none" stroke="#7FE3C6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="scan-prog">
+          <div class="scan-track" role="progressbar" aria-label="চেকআপের অগ্রগতি" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="scan-progress">
             <div class="scan-fill" id="scan-fill"></div>
           </div>
-          <div class="steps" id="scan-steps"></div>
+          <div class="scan-count" id="scan-count">০ / ৯</div>
         </div>
+        <div class="steps" id="scan-steps"></div>
+        <div class="scan-end"></div>
       </section>
 
       <!-- ═══ UPDATE ═══ -->
       <section id="screen-update" class="screen hidden always-hidden">
         <input type="hidden" id="screen-update-return" value="screen-home" />
-        <div class="update-hero card">
-          <span class="update-ico" aria-hidden="true">🚀</span>
-          <h2>নতুন আপডেট এসেছে</h2>
-          <p class="card-sub">আপনার অ্যাপ আপডেট করলেই নতুন সব ফিচার পাবেন</p>
+        <button type="button" class="icon-btn upd-close" id="btn-update-close" aria-label="বন্ধ করুন">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <svg class="upd-icon" viewBox="0 0 96 96" aria-hidden="true">
+          <rect width="96" height="96" rx="26" fill="#0B6E69"/>
+          <rect x="28" y="16" width="40" height="64" rx="9" fill="#fff"/>
+          <path d="M33 50h8l4.5-12 7 22 4.5-10h6" fill="none" stroke="#0B6E69" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>নতুন সংস্করণ এসেছে</h1>
+        <p class="upd-sub">আপনার রিপোর্ট আরও নির্ভুল করতে আপডেট করে নিন।</p>
 
-          <div class="version-swap" role="group" aria-label="সংস্করণ">
-            <div class="vbox">
-              <span class="vlabel">এখন</span>
-              <span class="vnum old" id="update-current-version">—</span>
-            </div>
-            <span class="varrow" aria-hidden="true">→</span>
-            <div class="vbox">
-              <span class="vlabel">নতুন</span>
-              <span class="vnum new" id="update-next-version">—</span>
-            </div>
-          </div>
-
-          <div class="update-meta">
-            <span class="chip" id="update-date"></span>
-            <span class="chip" id="update-size"></span>
-          </div>
-
-          <div class="update-notes">
-            <b>এই আপডেটে কী আছে</b>
-            <pre id="update-notes">নতুন সংস্করণে উন্নয়ন ও বাগ ফিক্স রয়েছে।</pre>
-          </div>
-
-          <div class="update-progress hidden" id="update-progress">
-            <div class="up-track"><div class="up-fill" id="update-progress-bar"></div></div>
-            <span id="update-progress-label">0%</span>
-          </div>
-
-          <div class="notice hidden" id="update-permission-note" role="note">
-            <span class="warn-icon" aria-hidden="true">⚙️</span>
-            <span>প্রথমবার Android-এ “এই সোর্স থেকে অ্যাপ ইনস্টল” অনুমতি দিতে হবে — একবারই।</span>
-          </div>
-
-          <div class="update-actions">
-            <button class="btn btn-primary btn-lg" id="btn-update-install" type="button" data-action="apk">⬇ আপডেট ইনস্টল করুন</button>
-            <button class="btn btn-ghost btn-sm" id="btn-update-later" type="button">পরে করব</button>
-          </div>
-          <p class="update-hint" id="update-hint"></p>
-          <button class="btn btn-ghost btn-sm update-cancel hidden" id="btn-update-cancel" type="button">ডাউনলোড বাতিল</button>
+        <div class="version-swap" role="group" aria-label="সংস্করণ">
+          <span class="vnum old" id="update-current-version">—</span>
+          <svg class="varrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span class="vnum new" id="update-next-version">—</span>
         </div>
+        <div class="update-meta">
+          <span class="chip" id="update-date"></span>
+          <span class="chip" id="update-size"></span>
+        </div>
+
+        <h2>এতে যা নতুন</h2>
+        <pre id="update-notes">নতুন সংস্করণে উন্নয়ন ও বাগ ফিক্স রয়েছে।</pre>
+
+        <div class="update-progress hidden" id="update-progress">
+          <div class="up-track"><div class="up-fill" id="update-progress-bar"></div></div>
+          <span id="update-progress-label">0%</span>
+        </div>
+
+        <div class="notice hidden" id="update-permission-note" role="note">
+          <span>প্রথমবার Android-এ “এই সোর্স থেকে অ্যাপ ইনস্টল” অনুমতি দিতে হবে। একবারই লাগবে।</span>
+        </div>
+
+        <div class="update-actions">
+          <button class="btn btn-primary btn-lg" id="btn-update-install" type="button" data-action="apk">আপডেট ইনস্টল করুন</button>
+          <button class="btn btn-text" id="btn-update-later" type="button">পরে করব</button>
+          <button class="btn btn-text update-cancel hidden" id="btn-update-cancel" type="button">ডাউনলোড বাতিল</button>
+        </div>
+        <p class="update-hint" id="update-hint"></p>
       </section>
 
       <!-- ═══ REPORT ═══ -->
@@ -203,8 +246,6 @@
     </main>
 
     <footer class="footer">
-      <p><strong>মোবাইল ডক্টর</strong> — Mobile Doctor</p>
-      <p>ব্রাউজারভিত্তিক ডিভাইস পরীক্ষক · কোনো ডেটা সার্ভারে যায় না · GitHub <span class="heart">❤</span> তৈরি</p>
       <p class="footer-version">
         <button type="button" class="linklike" id="footer-version">সংস্করণ <span id="app-version-label">—</span></button>
         <span aria-hidden="true"> · </span>
@@ -215,19 +256,16 @@
 
   <!-- PWA install banner -->
   <div class="install-banner hidden" id="install-banner">
-    <span class="i-ico" aria-hidden="true">📱</span>
-    <span class="i-txt"><b>মোবাইল ডক্টর</b>অ্যাপ হিসেবে ইনস্টল করুন — দ্রুত চালু হবে</span>
-    <button class="btn btn-primary btn-sm" id="btn-install" type="button">ইনস্টল</button>
-    <button class="btn btn-ghost btn-sm" id="btn-install-close" type="button" aria-label="বন্ধ করুন">✕</button>
+    <span class="i-txt"><b>মোবাইল ডক্টর</b>অ্যাপ হিসেবে ইনস্টল করুন। দ্রুত চালু হবে।</span>
+    <button class="btn btn-primary" id="btn-install" type="button">ইনস্টল</button>
+    <button class="btn btn-text" id="btn-install-close" type="button" aria-label="বন্ধ করুন">✕</button>
   </div>
-
 
   <!-- In-app update banner (non-blocking; the full screen opens on launch) -->
   <div class="update-banner hidden" id="update-banner" role="alert" aria-live="polite">
-    <span class="u-ico" aria-hidden="true">🚀</span>
     <span class="u-txt"><b>নতুন আপডেট প্রস্তুত</b><span id="update-banner-text">এক ট্যাপে আপডেট করুন</span></span>
-    <button class="btn btn-primary btn-sm" id="update-banner-btn" type="button">দেখুন</button>
-    <button class="btn btn-ghost btn-sm" id="update-banner-dismiss" type="button" aria-label="বন্ধ করুন">✕</button>
+    <button class="btn btn-primary" id="update-banner-btn" type="button">দেখুন</button>
+    <button class="btn btn-text" id="update-banner-dismiss" type="button" aria-label="বন্ধ করুন">✕</button>
   </div>
 
   <script type="module" src="./js/app.js"></script>

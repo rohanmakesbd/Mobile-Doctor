@@ -101,13 +101,13 @@ function paint() {
   const hint = tpl('update-hint');
   if (btn) {
     if (!native) {
-      btn.textContent = '🔄 এখনই আপডেট করুন';
+      btn.textContent = 'এখনই আপডেট করুন';
       btn.dataset.action = 'pwa';
     } else if (channel === 'play') {
-      btn.textContent = '▶ Play স্টোর থেকে আপডেট করুন';
+      btn.textContent = 'Play স্টোরে আপডেট করুন';
       btn.dataset.action = 'play';
     } else {
-      btn.textContent = '⬇ আপডেট ইনস্টল করুন';
+      btn.textContent = 'আপডেট ইনস্টল করুন';
       btn.dataset.action = 'apk';
     }
     btn.disabled = false;
@@ -126,6 +126,11 @@ function paint() {
   showProgress(0, '');
 }
 
+function setCancelVisible(on) {
+  const c = tpl('btn-update-cancel');
+  if (c) c.classList.toggle('hidden', !on);
+}
+
 function showProgress(percent, label) {
   const wrap = tpl('update-progress');
   const bar = tpl('update-progress-bar');
@@ -133,6 +138,7 @@ function showProgress(percent, label) {
   if (!wrap) return;
   if (percent <= 0 && !label) {
     wrap.classList.add('hidden');
+    setCancelVisible(false);
     return;
   }
   wrap.classList.remove('hidden');
@@ -185,8 +191,9 @@ async function performApkUpdate() {
   const url = isOfficialAsset(latest.apkUrl) ? latest.apkUrl : stableApkUrl();
   busy = true;
   const btn = tpl('btn-update-install');
-  if (btn) { btn.disabled = true; btn.textContent = '⬇ ডাউনলোড হচ্ছে…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'ডাউনলোড হচ্ছে…'; }
   showProgress(2, 'ডাউনলোড শুরু হচ্ছে…');
+  setCancelVisible(true);
 
   try {
     const info = await plugin.getInfo();
@@ -203,7 +210,7 @@ async function performApkUpdate() {
       if (card) card.classList.remove('hidden');
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '⚙️ ইনস্টল অনুমতি দিন';
+        btn.textContent = 'ইনস্টল অনুমতি দিন';
         btn.dataset.action = 'permission';
       }
       busy = false;
@@ -214,7 +221,7 @@ async function performApkUpdate() {
   } catch (e) {
     busy = false;
     showProgress(0, '');
-    if (btn) { btn.disabled = false; btn.textContent = '⬇ আবার চেষ্টা করুন'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'আবার চেষ্টা করুন'; }
     toast('ডাউনলোড শুরু করা যায়নি');
   }
 }
@@ -244,7 +251,7 @@ function pollProgress(plugin) {
         showProgress(0, '');
         busy = false;
         const btn = tpl('btn-update-install');
-        if (btn) { btn.disabled = false; btn.textContent = '⬇ আবার চেষ্টা করুন'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'আবার চেষ্টা করুন'; }
         toast('ডাউনলোড ব্যর্থ — আবার চেষ্টা করুন');
       }
     } catch (e) { /* keep polling */ }
@@ -259,12 +266,12 @@ async function launchInstaller(plugin) {
       const note = tpl('update-permission-note');
       if (note) note.classList.remove('hidden');
       const btn = tpl('btn-update-install');
-      if (btn) { btn.disabled = false; btn.textContent = '⚙️ ইনস্টল অনুমতি দিন'; btn.dataset.action = 'permission'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'ইনস্টল অনুমতি দিন'; btn.dataset.action = 'permission'; }
       return;
     }
     showProgress(100, 'ইনস্টলার খোলা হয়েছে — “Install” চাপুন');
     const btn = tpl('btn-update-install');
-    if (btn) btn.textContent = '✅ ইনস্টলার খোলা হয়েছে';
+    if (btn) btn.textContent = 'ইনস্টলার খোলা হয়েছে';
     // Once the user installs, Android updates the app in place. If they cancel,
     // the card stays available for another try next launch.
     busy = false;
@@ -272,7 +279,7 @@ async function launchInstaller(plugin) {
     showProgress(0, '');
     busy = false;
     const btn = tpl('btn-update-install');
-    if (btn) { btn.disabled = false; btn.textContent = '⬇ আবার চেষ্টা করুন'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'আবার চেষ্টা করুন'; }
     toast('ইনস্টলার খোলা যায়নি');
   }
 }
@@ -331,6 +338,7 @@ function bindOnce() {
   if (later) {
     later.addEventListener('click', () => {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      busy = false;
       if (latest) dismiss(latest.versionName);
       closeUpdateScreen();
     });
@@ -344,10 +352,14 @@ function bindOnce() {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       busy = false;
       showProgress(0, '');
+      setCancelVisible(false);
       if (latest) dismiss(latest.versionName);
       closeUpdateScreen();
     });
   }
+
+  const closeBtn = tpl('btn-update-close');
+  if (closeBtn) closeBtn.addEventListener('click', closeUpdateScreen);
 
   const back = tpl('btn-update-back');
   if (back) back.addEventListener('click', closeUpdateScreen);
@@ -363,7 +375,7 @@ function bindOnce() {
       if (info && info.canInstall) {
         note.classList.add('hidden');
         const btn = tpl('btn-update-install');
-        if (btn) { btn.textContent = '⬇ আপডেট ইনস্টল করুন'; btn.dataset.action = 'apk'; btn.disabled = false; }
+        if (btn) { btn.textContent = 'আপডেট ইনস্টল করুন'; btn.dataset.action = 'apk'; btn.disabled = false; }
       }
     }).catch(() => {});
   });
