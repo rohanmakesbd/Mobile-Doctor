@@ -65,6 +65,7 @@ function showUpdateScreen() {
   document.querySelectorAll('.screen').forEach((s) => {
     s.classList.toggle('hidden', s.id !== 'screen-update');
   });
+  document.body.dataset.screen = 'update';
   window.scrollTo({ top: 0 });
 }
 
@@ -77,6 +78,7 @@ function closeUpdateScreen() {
     : document.getElementById('screen-home');
   document.querySelectorAll('.screen').forEach((s) => s.classList.add('hidden'));
   safe.classList.remove('hidden');
+  document.body.dataset.screen = safe.id.replace('screen-', '');
   window.scrollTo({ top: 0 });
 }
 
