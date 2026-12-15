@@ -75,11 +75,11 @@ async function main() {
 
   const txt = reportSec.textContent.replace(/\s+/g, ' ');
   const mustContain = [
-    'বয়স',          // age
-    'মূল্য',           // price
-    'পারফরম্যান্স',  // performance
-    'পুরনো',          // old check
-    'Best For',     // best-for
+    'বয়স',
+    'দাম',
+    'কেনার আগে নিজে দেখুন',
+    'পরীক্ষার ফল',
+    'যে কাজে ভালো চলবে',
     'সন্দেহ',         // risk
     'গেম',           // games
     'IMEI',         // verification

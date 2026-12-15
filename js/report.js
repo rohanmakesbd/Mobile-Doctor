@@ -78,14 +78,8 @@ export function healthScore(ctx) {
   const camCount = ctx.camera ? ctx.camera.count : 0;
   const camScore = !camSupported ? 60 : camCount >= 2 ? 85 : camCount === 1 ? 70 : 40;
 
-  const bat = ctx.battery;
-  const batScore = !bat ? 60 : Math.min(92, (bat.level >= 80 ? 88 : bat.level >= 50 ? 75 : bat.level >= 25 ? 55 : 35) + (bat.charging ? 5 : 0));
-
   const st = ctx.storage;
   const stScore = !st ? 60 : st.quotaMB >= 60000 ? 88 : st.quotaMB >= 30000 ? 78 : st.quotaMB >= 10000 ? 68 : 55;
-
-  const net = ctx.network;
-  const netScore = !net ? 60 : net.downlink == null ? 65 : net.downlink >= 10 ? 88 : net.downlink >= 5 ? 80 : net.downlink >= 2 ? 70 : 60;
 
   const age = ctx.ageYears;
   const ageScore = age == null ? 60 : age <= 1 ? 95 : age <= 2 ? 88 : age <= 3 ? 82 : age <= 4 ? 72 : age <= 5 ? 62 : age <= 6 ? 52 : 42;
@@ -96,15 +90,13 @@ export function healthScore(ctx) {
   const perfScore = performanceScore(tier);
 
   const total = Math.round(
-    perfScore * 0.22 +
-    ramScore * 0.12 +
-    batScore * 0.12 +
-    screenScore * 0.10 +
-    camScore * 0.07 +
-    stScore * 0.07 +
-    netScore * 0.06 +
-    ageScore * 0.12 +
-    condScore * 0.10
+    perfScore * 0.26 +
+    ramScore * 0.14 +
+    screenScore * 0.12 +
+    camScore * 0.08 +
+    stScore * 0.08 +
+    ageScore * 0.16 +
+    condScore * 0.16
   );
 
   const verdict = VERDICTS.find((v) => total >= v.min) || VERDICTS[VERDICTS.length - 1];
@@ -116,9 +108,7 @@ export function healthScore(ctx) {
       ram: { score: ramScore, label: 'স্মৃতি (RAM)' },
       screen: { score: screenScore, label: 'স্ক্রিন' },
       camera: { score: camScore, label: 'ক্যামেরা' },
-      battery: { score: batScore, label: 'ব্যাটারি' },
       storage: { score: stScore, label: 'স্টোরেজ' },
-      network: { score: netScore, label: 'নেটওয়ার্ক' },
       age: { score: ageScore, label: 'ডিভাইস বয়স' },
       condition: { score: condScore, label: 'পরিস্থিতি' },
     },
@@ -150,7 +140,8 @@ export function priceEstimate(ctx) {
   if (dev) launchUSD = dev.priceUSD;
   else launchUSD = isPhone ? FALLBACK_TIER_PRICE[tier] || 500 : PC_TIER_PRICE[tier] || 700;
 
-  const ageYears = ctx.ageYears != null ? ctx.ageYears : (dev ? Math.max(0, CURRENT_YEAR - dev.year) : 2);
+  // Resale value follows how long ago the model launched, not when this owner bought it.
+  const ageYears = dev ? Math.max(0, CURRENT_YEAR - dev.year) : (ctx.ageYears != null ? ctx.ageYears : 2);
   const depTable = [1.0, 0.82, 0.68, 0.57, 0.47, 0.40, 0.34, 0.30, 0.28, 0.26];
   const dep = depTable[Math.min(ageYears, depTable.length - 1)];
 
@@ -185,7 +176,6 @@ export function riskScore(ctx) {
   const imei = ctx.imei ? String(ctx.imei).trim() : '';
 
   if (refurb === true) { score += 26; parts.push('রিফাইন্ড মার্কিং দেওয়া আছে'); }
-  else if (refurb === false && age != null && age >= 4) { score += 8; parts.push('নতুন বলে দেওয়া কিন্তু বয়স বেশি'); }
 
   if (replaced === true) { score += 34; parts.push('অংশ বদলানো আছে (পর্দায়/ক্যামেরা/ব্যাটারি)'); }
   else if (replaced === null && age != null && age >= 3) { score += 14; parts.push('বয়স বেশি — পার্ট চেঞ্জ হতে পারে'); }
@@ -286,7 +276,7 @@ export function reportText(report) {
   lines.push('');
   lines.push('স্পেসিফিকেশন —');
   lines.push(`স্ক্রিন: ${report.ctx.screen.width}×${report.ctx.screen.height} @${report.ctx.screen.dpr}x${report.ctx.screen.refresh ? ' ~' + report.ctx.screen.refresh + 'Hz' : ''}`);
-  lines.push(`CPU: ${report.ctx.cores} কর্ন (ন্যাটিভ)`);
+  lines.push(`CPU: ${report.ctx.cores} কোর`);
   lines.push(`RAM: ${report.ctx.ram ? '~' + report.ctx.ram + ' GB' : 'অজানা'}`);
   lines.push(`GPU: ${report.ctx.gpu ? report.ctx.gpu.renderer : 'অজানা'}`);
   lines.push(`ক্যামেরা: ${report.ctx.camera ? report.ctx.camera.count + 'টি' : 'অজানা'}`);

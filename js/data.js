@@ -72,14 +72,14 @@ export const GAMES = {
       { name: 'Call of Duty Mobile', note: 'Low/Smooth — চলবে' },
       { name: 'Subway Surfers', note: 'সর্বোচ্চ FPS' },
       { name: 'Asphalt 9', note: 'Low — মাঝারি' },
-      { name: 'Candy Crush', note: 'আকন' },
+      { name: 'Candy Crush', note: 'সহজে চলবে' },
     ],
     low: [
       { name: 'Mobile Legends', note: 'Low' },
       { name: 'Free Fire', note: 'Low/Smooth' },
       { name: 'Subway Surfers', note: 'ভালো' },
-      { name: 'Candy Crush', note: 'আকন' },
-      { name: 'Wordle / 3D', note: 'কোনো সমস্যা নেই' },
+      { name: 'Candy Crush', note: 'সহজে চলবে' },
+      { name: 'হালকা গেম', note: 'কোনো সমস্যা নেই' },
     ],
   },
   pc: {
@@ -89,7 +89,7 @@ export const GAMES = {
       { name: 'Valorant', note: 'Ultra' },
       { name: 'GTA V', note: 'Ultra' },
       { name: 'League of Legends', note: 'Max' },
-      { name: 'Whittle / Witcher 3', note: 'High' },
+      { name: 'Witcher 3', note: 'High' },
     ],
     mid: [
       { name: 'Valorant', note: 'High' },
