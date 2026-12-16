@@ -137,6 +137,11 @@ function paint() {
   showProgress(0, '');
 }
 
+function setCancelVisible(on) {
+  const c = tpl('btn-update-cancel');
+  if (c) c.classList.toggle('hidden', !on);
+}
+
 function showProgress(percent, label) {
   const wrap = tpl('update-progress');
   const bar = tpl('update-progress-bar');
@@ -144,6 +149,7 @@ function showProgress(percent, label) {
   if (!wrap) return;
   if (percent <= 0 && !label) {
     wrap.classList.add('hidden');
+    setCancelVisible(false);
     return;
   }
   wrap.classList.remove('hidden');
@@ -200,6 +206,7 @@ async function performApkUpdate() {
   const btn = tpl('btn-update-install');
   if (btn) { btn.disabled = true; btn.textContent = '⬇ ডাউনলোড হচ্ছে…'; }
   showProgress(2, 'ডাউনলোড শুরু হচ্ছে…');
+  setCancelVisible(true);
 
   try {
     const info = await plugin.getInfo();
@@ -344,6 +351,7 @@ function bindOnce() {
   if (later) {
     later.addEventListener('click', () => {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      busy = false;
       if (latest) dismiss(latest.versionName);
       closeUpdateScreen();
     });
